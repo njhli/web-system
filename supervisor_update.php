@@ -5,6 +5,23 @@ include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
 global $dbc;
+
+$selectedId = (int)($_GET['id']?? $_POST['id']??0);
+$selectedSv = null;
+
+if($selectedId>0){
+    $selectStmt = mysqli_prepare($dbc,
+    "SELECT * FROM supervisor WHERE id = ?"
+    );
+    mysqli_stmt_bind_param($selectStmt, "i", $selectedId);
+    mysqli_stmt_execute($selectStmt);
+    $selectedSv = mysqli_fetch_assoc(
+        mysqli_stmt_get_result($selectStmt)
+    );
+    mysqli_stmt_close($selectStmt);
+}
+
+
 $departmentOptions = mysqli_query(
     $dbc,
     "SELECT id as dept_id, department FROM department ORDER BY department"
@@ -73,38 +90,29 @@ $listQuery = "SELECT id, title, Supervisor_Name FROM supervisor ORDER BY Supervi
 $result = @mysqli_query($dbc, $listQuery); // Run the query
 
 // Display the form if cars exist
-if ($result && mysqli_num_rows($result)>0){
+if ($selectedSv){
 ?>
     <h1>Update Supervisor Details</h1>
     <form action = "supervisor_update.php" method="post">
-    <p>Select name:
-        <select name="id" required>
-        <option value=""></option>
-        <?php 
-        while ($row = mysqli_fetch_assoc($result)):
-        ?>
-        <option value="<?= (int)$row['id'] ?>">
-        <?= htmlspecialchars(($row['title'] ?? '') . ' ' . ($row['Supervisor_Name'] ?? '')) ?>
-        </option>
-        <?php endwhile; ?>
-        </select>
-    </p>
+        <input type="hidden" name="id" value="<?= (int)$selectedId ?>">
+
     <p>Title: 
     		<select name="title" class="select" required>
-				<option value="" selected="selected">Select role</option>
-				<option value="Ms">Ms</option>
-                <option value="Mr">Mr</option>
-				<option value="Dr">Dr</option>
-				<option value="Prof">Prof</option>
+                <?php foreach (['Ms', 'Mr', 'Dr', 'Prof'] as $role): ?>
+            <option value="<?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>"
+            <?= ($selectedSv['title'] ?? '') === $role ? 'selected' : '' ?>>
+            <?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>
+        </option>
+    <?php endforeach; ?>
 			</select>
-    <p>Full Name: <input type="text" name="Supervisor_Name" size="30" maxlength="100" required/></p>
+    <p>Full Name: <input type="text" name="Supervisor_Name" size="30" maxlength="100" value="<?= htmlspecialchars($selectedSv['Supervisor_Name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required/></p>
     <p>Department:
         <select name="department_id" required>
-        <option value=""></option>
         <?php 
         while ($row = mysqli_fetch_assoc($departmentOptions)):
         ?>
-        <option value="<?= (int)$row['dept_id'] ?>">
+        <option value="<?= (int)$row['dept_id'] ?>"
+            <?= (int)$row['dept_id'] === (int)$selectedSv['department_id'] ? 'selected':'' ?>>
         <?= htmlspecialchars($row['department'], ENT_QUOTES, 'UTF-8') ?>
         </option>
         <?php endwhile; ?>

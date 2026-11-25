@@ -157,13 +157,13 @@ if ($usageRow):
     <h1>Update Instrument Usage</h1>
     <form action = "usage_update.php" method="post">
         <input type="hidden" name="id" value="<?= (int)$selectedId ?>">
-
+<p>Name:
 <select name="student_id" required>
   <?php while ($student = mysqli_fetch_assoc($studentOptions)): ?>
     <option value="<?= (int)$student['id'] ?>"
       <?= (int)$student['id'] === (int)$usageRow['student_id'] ? 'selected' : '' ?>>
       <?= htmlspecialchars($student['full_name'], ENT_QUOTES, 'UTF-8') ?>
-    </option>
+    </option></p>
   <?php endwhile; ?>
 </select>
 <p>Instrument:

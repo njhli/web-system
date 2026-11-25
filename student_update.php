@@ -108,16 +108,16 @@ if ($selectedName){
     <h1>Update Student Details</h1>
     <form action = "student_update.php" method="post">
         <input type="hidden" name="id" value="<?= (int)$selectedId ?>">
+
     <p>Full Name: <input type="text" name="full_name" size="30" maxlength="100" value="<?= htmlspecialchars($selectedName['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required/></p>
     <p>Email Address: <input type="email" name="email_address" size="30" maxlength="100" value="<?= htmlspecialchars($selectedName['email_address'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required/></p>
     <p>Supervisor:
         <select name="supervisor_id" required>
-        <option value=""></option>
         <?php 
         while ($row = mysqli_fetch_assoc($supervisorOptions)):
         ?>
-        <option value="<?= (int)$row['id'] ?>">
-          <?= (int)$row['id'] === (int)$selectedName['supervisor_id'] ?>>
+        <option value="<?= (int)$row['id'] ?>"
+          <?= (int)$row['id'] === (int)$selectedName['supervisor_id'] ? 'selected':'' ?>>
           <?= htmlspecialchars(trim(($row['title'] ?? '') . ' ' . ($row['Supervisor_Name'] ?? '')), ENT_QUOTES, 'UTF-8') ?>
         </option>
         <?php endwhile; ?>
@@ -125,12 +125,11 @@ if ($selectedName){
     </p>
         <p>Department:
         <select name="department_id" required>
-        <option value=""></option>
         <?php 
         while ($row = mysqli_fetch_assoc($departmentOptions)):
         ?>
-        <option value="<?= (int)$row['dept_id'] ?>">
-        <?= (int)$row['dept_id'] === (int)$selectedName['department_id'] ?>>
+        <option value="<?= (int)$row['dept_id'] ?>"
+        <?= (int)$row['dept_id'] === (int)$selectedName['department_id'] ? 'selected':'' ?>>
         <?= htmlspecialchars($row['department'], ENT_QUOTES, 'UTF-8') ?>
         </option>
         <?php endwhile; ?>

@@ -1,5 +1,5 @@
 <?php
-$page_title = 'Instrument';
+$page_title = 'Student';
 include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
@@ -48,6 +48,8 @@ if ($num>0){
             <form action="student_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
             <button type="submit">Edit</button> </form>
+
+            <button type="button" class="delete-student" data-id="' . (int)$row['id'] . '">DELETE</button>
         </td>
       </tr>';
     }
@@ -57,5 +59,31 @@ if ($num>0){
   echo '<p class="error">There are no student record.</p>';
 }
 
+?>
+<dialog id="delete-confirmation">
+    <form action="student_delete.php" method="post">
+        <h2>Delete Student</h2>
+        <p>Are you sure you want to delete this?</p>
+        <input type="hidden" name="id" id="delete-id">
+        <button type="submit" name="delete" value="1">Delete</button>
+        <button type="button" id="cancel-delete">Cancel</button>
+    </form>
+</dialog>
+<script>
+const deleteDialog = document.getElementById('delete-confirmation');
+const deleteId = document.getElementById('delete-id');
+
+document.querySelectorAll('.delete-student').forEach((button) => {
+    button.addEventListener('click', () => {
+        deleteId.value = button.dataset.id;
+        deleteDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-delete').addEventListener('click', () => {
+    deleteDialog.close();
+});
+</script>
+<?php
 include ('./includes/footer.html');
 ?>
