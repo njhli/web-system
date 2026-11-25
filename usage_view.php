@@ -1,0 +1,84 @@
+<?php
+$page_title = 'Instrument';
+include ('./includes/header_admin.html');
+
+require_once ('db.php'); // Connect to the db.
+global $dbc;
+
+echo "<h1>ANALYTICAL INSTRUMENT</h1>\n";
+
+$query = 
+"SELECT
+        instrument_usage.id,
+        instrument_usage.student_id,
+        student.full_name AS student_name,
+        student.email_address AS student_email,
+
+        instrument_usage.instrument_id,
+        analytical_instrument.acronym AS instrument_acronym,
+        analytical_instrument.instrument_name,
+
+        instrument_usage.usage_date,
+        instrument_usage.start_time,
+        instrument_usage.end_time,
+        analytical_instrument.rate AS rate,
+        instrument_usage.charges,
+        instrument_usage.created_at
+
+    FROM instrument_usage
+
+    INNER JOIN student
+        ON student.id = instrument_usage.student_id
+
+    INNER JOIN analytical_instrument
+        ON analytical_instrument.id = instrument_usage.instrument_id
+
+    ORDER BY
+        instrument_usage.usage_date DESC,
+        instrument_usage.start_time DESC,
+        instrument_usage.id DESC
+";
+$result = @mysqli_query($dbc, $query);
+$num = @mysqli_num_rows($result);
+
+if ($num>0){
+  echo "<p>There are currently $num analytical instrument.</p>\n";
+  echo '<table align="center" cellspacing="0" cellpadding="6">
+      <tr>
+        <td align="left"><b>Student Name</b></td>
+        <td align="left"><b>Acronym</b></td>
+        <td align="left"><b>Instrument Name</b></td>
+        <td align="left"><b>Usage Date</b></td>
+        <td align="left"><b>Start Time</b></td>
+        <td align="left"><b>End Time</b></td>
+        <td align="left"><b>Rate /H</b></td>
+        <td align="left"><b>Charge</b></td>
+        <td align="left"><b>Action</b></td>
+
+    </tr>';
+
+    while ($row = @mysqli_fetch_array($result, MYSQLI_ASSOC)){
+      echo '<tr>
+        <td align="left">' . htmlspecialchars($row['student_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['instrument_acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['instrument_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['usage_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['start_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['end_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['charges'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td>
+            <form action="usage_update.php" method="get">
+            <input type="hidden" name="id" value="' . (int)$row['id'] . '">
+            <button type="submit">Edit</button> </form>
+        </td>
+      </tr>';
+    }
+    echo '</table>';
+    @mysqli_free_result($result);
+}else{
+  echo '<p class="error">There are no instrument record.</p>';
+}
+
+include ('./includes/footer.html');
+?>
