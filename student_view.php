@@ -36,6 +36,7 @@ $num = @mysqli_num_rows($result);
     <p>Search: <input type="search" name="search" placeholder="search" value=" <?=htmlspecialchars($search , ENT_QUOTES, 'UTF-8')?>">
     <button type = "submit">Search</button>
     <a href="student_view.php">Clear</a>
+    <button type="button" class="insert-student">Add</button>
     </p>
 </form>
 <?php
@@ -59,8 +60,7 @@ if ($num>0){
         <td>
             <form action="student_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="submit">Edit</button> </form>
-
+            <button type="submit">Edit</button> </form><br>
             <button type="button" class="delete-student" data-id="' . (int)$row['id'] . '">DELETE</button>
         </td>
       </tr>';
@@ -72,6 +72,26 @@ if ($num>0){
 }
 
 ?>
+
+<dialog id="insert">
+  <button type="button" id="cancel">Close</button>
+    <iframe src="student_insert.php" title="Add student" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const insertDialog = document.getElementById('insert');
+
+document.querySelectorAll('.insert-student').forEach((button) => {
+    button.addEventListener('click', () => {
+        insertDialog.showModal();
+    });
+});
+
+document.getElementById('cancel').addEventListener('click', () => {
+    insertDialog.close();
+});
+</script>
+
 <dialog id="delete-confirmation">
     <form action="student_delete.php" method="post">
         <h2>Delete Student</h2>

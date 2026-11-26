@@ -50,6 +50,7 @@ $num = @mysqli_num_rows($result);
     <p>Search: <input type="search" name="search" placeholder="search" value=" <?=htmlspecialchars($search , ENT_QUOTES, 'UTF-8')?>">
     <button type = "submit">Search</button>
     <a href="usage_view.php">Clear</a>
+    <button type="button" class="insert-usage">Add</button>
     </p>
 </form>
 <?php
@@ -82,8 +83,7 @@ if ($num>0){
         <td>
             <form action="usage_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="submit">Edit</button> </form>
-
+            <button type="submit">Edit</button> </form><br>
             <button type="button" class="delete-usage" data-id="' . (int)$row['id'] . '">DELETE</button>
         </td>
       </tr>';
@@ -94,6 +94,26 @@ if ($num>0){
   echo '<p class="error">There are no instrument record.</p>';
 }
 ?>
+
+<dialog id="insert">
+  <button type="button" id="cancel">Close</button>
+    <iframe src="usage_insert.php" title="Add usage" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const insertDialog = document.getElementById('insert');
+
+document.querySelectorAll('.insert-usage').forEach((button) => {
+    button.addEventListener('click', () => {
+        insertDialog.showModal();
+    });
+});
+
+document.getElementById('cancel').addEventListener('click', () => {
+    insertDialog.close();
+});
+</script>
+
 <dialog id="delete-confirmation">
     <form action="usage_delete.php" method="post">
         <h2>Delete Student</h2>

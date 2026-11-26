@@ -1,7 +1,6 @@
 <?php 
 
 $page_title = 'INSERT Instrument Usage';
-include ('./includes/header_admin.html');
     require_once ('db.php'); // Connect to the db.
     global $dbc;
 
@@ -113,14 +112,11 @@ if (isset($_POST['submit'])) {
                 echo '<h1 id="mainhead">Thank you!</h1>
                 <p>The record has been added successfully.</p><p><br /></p>';    
             
-                // Include the footer and quit the script (to not show the form).
-                include ('./includes/footer.html'); 
                 exit();
             } else { // If it did not run OK.
                 echo '<h1 id="mainhead">System Error</h1>
                 <p class="error">The student could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
                 echo '<p>' . mysqli_error($dbc)  . '<br /><br />Query: ' . $insertError . '</p>'; // Debugging message.
-                include ('./includes/footer.html'); 
                 exit();
             }
                 
@@ -165,8 +161,3 @@ if (isset($_POST['submit'])) {
     <p>End Time: <input type="time" id="end_time" name="end_time" value="<?php if (isset($_POST['end_time'])) echo $_POST['end_time']; ?>" /></p>
     <p><input type="submit" name="submit" value="INSERT" /></p>
 </form>
-
-
-<?php
-include ('./includes/footer.html');
-?>

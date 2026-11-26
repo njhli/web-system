@@ -1,7 +1,6 @@
 <?php 
 
 $page_title = 'INSERT Instrument';
-include ('./includes/header_admin.html');
 
 // Check if the form has been submitted.
 if (isset($_POST['submit'])) {
@@ -92,15 +91,11 @@ if (isset($_POST['submit'])) {
                 // Print a success message.
                 echo '<h1 id="mainhead">Thank you!</h1>
                 <p>The instrument ' . $instrument_name . ' has been added successfully.</p><p><br /></p>';    
-            
-                // Include the footer and quit the script (to not show the form).
-                include ('./includes/footer.html'); 
                 exit();
             } else { // If it did not run OK.
                 echo '<h1 id="mainhead">System Error</h1>
                 <p class="error">The instrument could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
                 echo '<p>' . mysqli_error($dbc)  . '<br /><br />Query: ' . $query . '</p>'; // Debugging message.
-                include ('./includes/footer.html'); 
                 exit();
             }
                 
@@ -135,11 +130,6 @@ if (isset($_POST['submit'])) {
     <p>PM Date: <input type="date" name="pm_date" size="30" maxlength="30" value="<?php if (isset($_POST['pm_date'])) echo $_POST['pm_date']; ?>" /></p>
     <p>Rate: RM <input type="text" name="rate" size="10" maxlength="10" value="<?php if (isset($_POST['rate'])) echo $_POST['rate']; ?>" /></p>
     <p><input type="submit" name="submit" value="INSERT INSTRUMENT" /></p>
+
 </form>
 
-
-
-
-<?php
-include ('./includes/footer.html');
-?>

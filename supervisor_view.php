@@ -30,6 +30,7 @@ $num = @mysqli_num_rows($result);
     <p>Search: <input type="search" name="search" placeholder="search" value=" <?=htmlspecialchars($search , ENT_QUOTES, 'UTF-8')?>">
     <button type = "submit">Search</button>
     <a href="supervisor_view.php">Clear</a>
+    <button type="button" class="insert-supervisor">Add</button>
     </p>
 </form>
 <?php
@@ -62,6 +63,26 @@ if ($num>0){
 }
 
 ?>
+
+<dialog id="insert">
+  <button type="button" id="cancel">Close</button>
+    <iframe src="supervisor_insert.php" title="Add supervisor" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const insertDialog = document.getElementById('insert');
+
+document.querySelectorAll('.insert-supervisor').forEach((button) => {
+    button.addEventListener('click', () => {
+        insertDialog.showModal();
+    });
+});
+
+document.getElementById('cancel').addEventListener('click', () => {
+    insertDialog.close();
+});
+</script>
+
 <dialog id="delete-confirmation">
     <form action="supervisor_delete.php" method="post">
         <h2>Delete Student</h2>

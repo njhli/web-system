@@ -29,10 +29,10 @@ body {
 }
 
 #nav {
-    position: static;
-    float: right;
-    width: 120px; /* Wider navigation */
-    margin-top: 20px; /* Add space from the top */
+    position: fixed;
+    left: 50px;
+    top: 20px;
+    width: 120px;
 }
 
 #nav ul {

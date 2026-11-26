@@ -26,8 +26,11 @@ $num = @mysqli_num_rows($result);
   <p>Search: <input type="search" name="search" placeholder="search" value="<?= htmlspecialchars($search , ENT_QUOTES, 'UTF-8') ?>">
   <button type="submit">Search</button>
   <a href="instrument_view.php">Clear</a>
+  <button type="button" class="insert-instrument">Add</button>
   </p>
 </form>
+
+
 <?php
 if ($num>0){
   echo "<p>There are currently $num analytical instrument.</p>\n";
@@ -55,9 +58,14 @@ if ($num>0){
         <td>
             <form action="instrument_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="submit">Edit</button> </form>
-
+            <button type="submit">Edit</button> </form><br>
             <button type="button" class="delete-instrument" data-id="' . (int)$row['id'] . '">DELETE</button>
+
+            <form action="data_upload.php" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="acronym" value="' . htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '">
+              <input type="file" name="data_upload" accept=".pdf, .docx, .doc" required>
+              <button type="submit">Upload</button>
+          </form>
         </td>
       </tr>';
     }
@@ -68,6 +76,26 @@ if ($num>0){
 }
 
 ?>
+
+<dialog id="insert">
+  <button type="button" id="cancel">Close</button>
+    <iframe src="instrument_insert.php" title="Add instrument" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const insertDialog = document.getElementById('insert');
+
+document.querySelectorAll('.insert-instrument').forEach((button) => {
+    button.addEventListener('click', () => {
+        insertDialog.showModal();
+    });
+});
+
+document.getElementById('cancel').addEventListener('click', () => {
+    insertDialog.close();
+});
+</script>
+
 <dialog id="delete-confirmation">
     <form action="instrument_delete.php" method="post">
         <h2>Delete Instrument</h2>
