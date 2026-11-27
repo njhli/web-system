@@ -54,10 +54,9 @@ try {
         sp.id AS supervisor_id,
         sp.title AS supervisor_title,
         sp.Supervisor_Name AS supervisor_name,
-        s.id AS student_id,
-        s.full_name AS student_name,
         ai.id AS instrument_id,
-        ai.acronym,
+        ai.instrument_name AS instrument_name,
+        ai.acronym AS acronym,
         COUNT(iu.id) AS total_usage,
         COALESCE(SUM(
             CASE
@@ -72,8 +71,8 @@ try {
     JOIN supervisor AS sp ON sp.id = s.supervisor_id
     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
     WHERE iu.usage_date >= ? AND iu.usage_date < ?
-    GROUP BY sp.id, sp.title, sp.Supervisor_Name, s.id, s.full_name, ai.id, ai.acronym
-    ORDER BY sp.Supervisor_Name, s.full_name, ai.acronym";
+    GROUP BY sp.id, sp.title, sp.Supervisor_Name, ai.id, ai.instrument_name, ai.acronym
+    ORDER BY sp.Supervisor_Name, ai.instrument_name, ai.acronym";
 
     $stmt = $dbc->prepare($sql);
     if ($stmt === false) {
@@ -106,8 +105,8 @@ while ($row = $result->fetch_assoc()) {
     }
 
     $supervisors[$supervisorId]['rows'][] = [
-        'students' => $row['student_name'],
-        'instrument' => $row['acronym'],
+        'instrument' => $row['instrument_name'],
+        'acronym' => $row['acronym'],
         'usage' => (string) $row['total_usage'],
         'hours' => number_format((float) $row['total_hours'], 2),
         'charges' => 'RM ' . number_format($charges, 2),
@@ -148,8 +147,8 @@ foreach ($supervisors as $index => $supervisor) {
 
     foreach ($supervisor['rows'] as $row) {
         $rows[] = [
-            "row_student#$blockNo" => escapeTemplateValue($row['students']),
             "row_instrument#$blockNo" => escapeTemplateValue($row['instrument']),
+            "row_acronym#$blockNo" => escapeTemplateValue($row['acronym']),
             "row_usage#$blockNo" => escapeTemplateValue($row['usage']),
             "row_hours#$blockNo" => escapeTemplateValue($row['hours']),
             "row_charges#$blockNo" => escapeTemplateValue($row['charges']),

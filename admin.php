@@ -1,6 +1,6 @@
 <?php
 
-$page_title = 'ADMIN';
+$page_title = 'Dashboard';
 include ('./includes/header_admin.html');
 ?>
 

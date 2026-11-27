@@ -1,5 +1,5 @@
 <?php
-$page_title = 'Instrument';
+$page_title = 'LECTURER';
 include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
@@ -36,7 +36,7 @@ $num = @mysqli_num_rows($result);
 <?php
 if ($num>0){
   echo "<p>There are currently $num lecturer.</p>\n";
-  echo '<table align="center" cellspacing="0" cellpadding="6">
+  echo '<table class="data-table" align="center" cellspacing="0" cellpadding="6">
       <tr>
         <td align="left"><b>Full name</b></td>
         <td align="left"><b>Department</b></td>
@@ -50,7 +50,7 @@ if ($num>0){
         <td>
             <form action="supervisor_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="submit">Edit</button> </form>
+            <button type="submit">Edit</button> </form></br>
 
             <button type="button" class="delete-sv" data-id="' . (int)$row['id'] . '">DELETE</button>
         </td>

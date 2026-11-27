@@ -1,11 +1,9 @@
 <?php
-$page_title = 'Instrument';
+$page_title = 'ANALYTICAL INSTRUMENT';
 include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
 global $dbc;
-
-echo "<h1>ANALYTICAL INSTRUMENT</h1>\n";
 
 $search = trim($_GET['search'] ?? '');
 $like = '%' . $search . '%';
@@ -34,7 +32,7 @@ $num = @mysqli_num_rows($result);
 <?php
 if ($num>0){
   echo "<p>There are currently $num analytical instrument.</p>\n";
-  echo '<table align="center" cellspacing="0" cellpadding="6">
+  echo '<table class="data-table" align="center" cellspacing="0" cellpadding="6"> 
       <tr>
         <td align="left"><b>Acronym</b></td>
         <td align="left"><b>Instrument Name</b></td>
@@ -43,6 +41,7 @@ if ($num>0){
         <td align="left"><b>svc_contract</b></td>
         <td align="left"><b>PM date</b></td>
         <td align="left"><b>Rate</b></td>
+        <td align="left"><b>Upload</b></td>
         <td align="left"><b>Action</b></td>
     </tr>';
 
@@ -56,15 +55,17 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['pm_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
+            <form action="data_upload.php" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="acronym" value="' . htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '">
+            <input type="file" name="data_upload" accept=".pdf, .docx, .doc" required>
+            <button type="submit">Upload</button>
+            </form>
+        </td>
+        <td>
             <form action="instrument_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
             <button type="submit">Edit</button> </form><br>
             <button type="button" class="delete-instrument" data-id="' . (int)$row['id'] . '">DELETE</button>
-
-            <form action="data_upload.php" method="post" enctype="multipart/form-data">
-              <input type="hidden" name="acronym" value="' . htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '">
-              <input type="file" name="data_upload" accept=".pdf, .docx, .doc" required>
-              <button type="submit">Upload</button>
           </form>
         </td>
       </tr>';

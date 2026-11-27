@@ -1,7 +1,7 @@
 body {
-    font: 12px "Lucida Sans Unicode", Verdana, sans-serif;
+    font: 14px "Lucida Sans Unicode", Verdana, sans-serif;
     color: #333333;
-    background: #FFF;
+    background: #e6f0ff;
     margin: 0;
     padding: 0;
     display: flex;
@@ -10,16 +10,17 @@ body {
 }
 
 #wrapper {
-    width: 65%; /* Increase width to 95% */
-    max-width: 900px; /* Max width to ensure it doesn't stretch too much on large screens */
-    margin: 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
     flex-grow: 1; /* This ensures the content section expands and pushes the footer to the bottom */
 }
 
 #content {
-    margin: 20px auto; /* Center the content with margin on all sides */
-    padding: 20px; /* More space inside content */
-    max-width: 900px; /* Limit the width of the content */
+    margin: 0 0 0 180px;
+    padding: 24px;
+    max-width: none;
+    box-sizing: border-box;
 }
 
 #content p {
@@ -30,58 +31,56 @@ body {
 
 #nav {
     position: fixed;
-    left: 50px;
-    top: 20px;
-    width: 120px;
+    top: 0;
+    left: 0;
+    width: 180px;
+    height: 100vh;
+    padding-top: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #0074e4;
+}
+
+#nav h3 {
+    color: #fff;
+    text-decoration: none;
+    margin: 12px 0 20px;
 }
 
 #nav ul {
-    margin: 15px 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    border: 0;
 }
 
 #nav li {
-    text-align: center;
-    border-bottom: 1px solid #000;
-    width: 105%;
+    width: auto;
     margin: 0;
     padding: 0;
-    font: 10px/15px "Lucida Sans Unicode", Verdana, sans-serif;
-    color: #000;
-    background: #FFF;
-}
-
-.navtop {
-    border-top: 1px solid #000;
+    border: 0;
+    background: transparent;
 }
 
 #nav li a {
     display: block;
-    font-weight: normal;
-    padding: 8px;
-    border-left: 1px solid #000;
-    border-right: 1px solid #000;
-    background: #FFF;
-    color: #000;
+    padding: 12px 18px;
+    color: #fff;
+    background: transparent;
     text-decoration: none;
 }
 
 #nav li a:hover {
-    font-weight: normal;
-    background: #999;
-    color: #000;
-    text-decoration: none;
+    background: #0264c2;
+    color: #fff;
 }
 
 #footer {
     border-top: 1px solid #000;
-    margin: 20px auto;
+    margin: 20px 0 0;
     padding: 10px;
-    width: 65%;
+    width: auto;
     text-align: center;
-    background: #FFF;
+    background: #fff;
 }
 
 .error {
@@ -106,4 +105,166 @@ h2 {
 h3 {
     font-size: 18px;
     text-decoration: underline;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+.data-table tr:first-child {
+    background: #eee;
+    font-weight: bold;
+}
+
+.data-table tr:hover {
+    background: #f5f5f5;
+}
+
+		.header1 {
+			display: flex;
+			align-items: center;
+			justify-content: space-between; 
+			background-color: #0074e4;
+			padding: 10px 20px;
+			color: #fff;
+		}
+
+		.header-right {
+			display: flex;
+			align-items: center;
+		}
+
+		.header-right .logout {
+			color: white;
+			font-size: 14px;
+			margin-right: 15px;
+			text-decoration: none;
+			transition: color 0.3s;
+		}
+
+		.header-right .logout:hover {
+			color: #ddd;
+		}
+
+		.header-center {
+			text-align: center;
+			flex-grow: 1;
+		}
+
+		.header-center h2 {
+			margin: 0;
+			font-size: 22px;
+		}
+
+		.header-center p {
+			margin: 0;
+			font-size: 14px;
+		}
+
+		.sub-menu {
+			background: #044e95;
+			display: none;
+		}
+
+		.sub-menu a {
+			padding-left: 30px;
+			font-size: 12px;
+		}
+
+		.logo {
+			height: 40px;
+			margin: 10px;
+		}
+
+		.logo2 {
+			height: 35px;
+			margin: 10px;
+		}
+
+		.events-container {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 30px;
+			margin-top: 30px;
+		}
+
+		.event {
+			width: 300px;
+			background: white;
+			box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+			margin: 20px;
+			border-radius: 8px;
+			transition: 0.3s;
+			overflow: hidden;
+		}
+
+		.event:hover {
+			transform: scale(1.03);
+		}
+
+		.event-content {
+			padding: 15px;
+		}
+
+		.event-content h3 {
+			font-size: 18px;
+			color: #0074e4;
+			margin-bottom: 10px;
+		}
+
+		.event-content p {
+			font-size: 14px;
+			margin: 5px 0;
+		}
+
+		.content h2 {
+			margin: 0;
+			font-size: 25px;
+		}
+
+		.content p {
+			margin: 0 0 20px;
+			font-size: 16px;
+		}
+
+        .login-page {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.login-card label {
+    display: block;
+    margin: 14px 0 6px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 11px;
+    box-sizing: border-box;
+}
+
+.login-card button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    color: #fff;
+    background: #0074e4;
+    border: 0;
+    cursor: pointer;
 }

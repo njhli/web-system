@@ -1,11 +1,9 @@
 <?php
-$page_title = 'Instrument';
+$page_title = 'ANALAYTICALINSTRUMENT USAGE';
 include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
 global $dbc;
-
-echo "<h1>ANALYTICAL INSTRUMENT</h1>\n";
 
 $search = trim($_GET ['search']??'');
 $like = '%' . $search . '%';
@@ -56,7 +54,7 @@ $num = @mysqli_num_rows($result);
 <?php
 if ($num>0){
   echo "<p>There are currently $num analytical instrument.</p>\n";
-  echo '<table align="center" cellspacing="0" cellpadding="6">
+  echo '<table class="data-table" align="center" cellspacing="0" cellpadding="6">
       <tr>
         <td align="left"><b>Student Name</b></td>
         <td align="left"><b>Acronym</b></td>

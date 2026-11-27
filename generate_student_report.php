@@ -53,9 +53,12 @@ try {
     SELECT
         s.id AS student_id,
         s.full_name AS student_name,
+        sv.title AS title,
+        sv.Supervisor_Name AS supervisor_name,
         ai.id AS instrument_id,
         ai.instrument_name,
         ai.acronym,
+        iu.usage_date,
         COUNT(iu.id) AS total_usage,
         COALESCE(SUM(
             CASE
@@ -67,9 +70,10 @@ try {
         COALESCE(SUM(iu.charges), 0) AS total_charges
     FROM instrument_usage AS iu
     JOIN student AS s ON s.id = iu.student_id
+    JOIN supervisor AS sv ON sv.id = s.supervisor_id
     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
     WHERE iu.usage_date >= ? AND iu.usage_date < ?
-    GROUP BY s.id, s.full_name, ai.id, ai.acronym
+    GROUP BY s.id, s.full_name, ai.id, ai.acronym, iu.usage_date, sv.title, sv.Supervisor_name
     ORDER BY s.full_name, ai.acronym";
 
     $stmt = $dbc->prepare($sql);
@@ -97,6 +101,7 @@ while ($row = $result->fetch_assoc()) {
     if (!isset($students[$studentId])) {
         $students[$studentId] = [
             'name' => $row['student_name'],
+            'supervisor' => trim($row['title'] .' '. $row['supervisor_name']),
             'rows' => [],
             'total_charges' => 0.0,
         ];
@@ -105,6 +110,7 @@ while ($row = $result->fetch_assoc()) {
     $students[$studentId]['rows'][] = [
         'instrument_name' => $row['instrument_name'],
         'instrument' => $row['acronym'],
+        'date' => date('d-m-Y', strtotime($row['usage_date'])),
         'usage' => (string) $row['total_usage'],
         'hours' => number_format((float) $row['total_hours'], 2),
         'charges' => 'RM ' . number_format($charges, 2),
@@ -135,6 +141,11 @@ foreach ($students as $index => $student) {
     );
 
     $template->setValue(
+        "supervisor#$blockNo",
+        escapeTemplateValue($student['supervisor'])
+    );
+
+    $template->setValue(
         "student_total_charges#$blockNo",
         escapeTemplateValue(
             'RM ' . number_format($student['total_charges'], 2)
@@ -147,6 +158,7 @@ foreach ($students as $index => $student) {
         $rows[] = [
             "row_instrument#$blockNo" => escapeTemplateValue($row['instrument_name']),
             "row_acronym#$blockNo" => escapeTemplateValue($row['instrument']),
+            "row_date#$blockNo" => escapeTemplateValue($row['date']),
             "row_usage#$blockNo" => escapeTemplateValue($row['usage']),
             "row_hours#$blockNo" => escapeTemplateValue($row['hours']),
             "row_charges#$blockNo" => escapeTemplateValue($row['charges']),

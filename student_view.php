@@ -1,5 +1,5 @@
 <?php
-$page_title = 'Student';
+$page_title = 'STUDENT INFORMATION';
 include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
@@ -42,7 +42,7 @@ $num = @mysqli_num_rows($result);
 <?php
 if ($num>0){
   echo "<p>There are currently $num student.</p>\n";
-  echo '<table align="center" cellspacing="0" cellpadding="6">
+  echo '<table class="data-table" align="center" cellspacing="0" cellpadding="6">
       <tr>
         <td align="left"><b>Full_name</b></td>
         <td align="left"><b>Department</b></td>
