@@ -68,8 +68,9 @@ if (isset($_POST['submit'])) {
         usage_date,
         start_time,
         end_time,
+        duration,
         charges
-    ) VALUES (?, ?, ?, ?, ?, ?)" );
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)" );
     $saveOk = true;
 
     foreach($instrument_ids as $instrument_id){
@@ -87,12 +88,13 @@ if (isset($_POST['submit'])) {
     $charges = $durationHours * (float) $rateRow ['rate'];
 
         mysqli_stmt_bind_param($insertRate,
-        "iisssd",
+        "iisssdd",
         $student_id,
         $instrument_id,
         $usage_date,
         $start_time,
         $end_time,
+        $durationHours,
         $charges
         ); 
         $insertError = '';

@@ -1,7 +1,6 @@
 <?php 
 
 $page_title = 'UPDATE INSTRUMENT DETAILS';
-include ('./includes/header_admin.html');
 
 require_once ('db.php'); // Connect to the db.
 global $dbc;
@@ -96,10 +95,10 @@ if (isset($_POST['update'])) {
         );
         $updated = mysqli_stmt_execute($stmt);
         if ($updated) {
-            echo '<h1>Car details updated successfully!</h1>';
+            echo '<h1>Updated successfully!</h1>';
         } else {
             echo '<h1>Error!</h1>
-            <p class="error">Could not update the car details due to a system error. Please try again.</p>';
+            <p class="error">Could not update the details due to a system error. Please try again.</p>';
         }
     } else {
         // Report the errors
@@ -136,5 +135,4 @@ if ($selectedInstrument):
 <?php
 @mysqli_close($dbc); // Close the database connection
 
-include ('./includes/footer.html'); // Include the HTML footer.
 ?>

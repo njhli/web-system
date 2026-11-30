@@ -13,6 +13,3 @@ include ('./includes/header_admin.html');
 	</ol></p>
 	
 </form>
-<?php
-include ('./includes/footer.html');
-?>

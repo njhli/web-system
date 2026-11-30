@@ -5,8 +5,6 @@ include ('./includes/header_admin.html');
 require_once ('db.php'); // Connect to the db.
 global $dbc;
 
-echo "<h1>LECTURER</h1>\n";
-
 $search = trim($_GET ['search']??'');
 $like = '%' . $search . '%';
 $query = "SELECT
@@ -26,6 +24,7 @@ mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
 ?>
+<!--search, add-->
 <form action = "supervisor_view.php" method="get">
     <p>Search: <input type="search" name="search" placeholder="search" value=" <?=htmlspecialchars($search , ENT_QUOTES, 'UTF-8')?>">
     <button type = "submit">Search</button>
@@ -33,6 +32,7 @@ $num = @mysqli_num_rows($result);
     <button type="button" class="insert-supervisor">Add</button>
     </p>
 </form>
+
 <?php
 if ($num>0){
   echo "<p>There are currently $num lecturer.</p>\n";
@@ -50,8 +50,7 @@ if ($num>0){
         <td>
             <form action="supervisor_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="submit">Edit</button> </form></br>
-
+            <button type="button" class="update-supervisor" data-id="' . (int)$row['id'] . '">Edit</button> </form></br>
             <button type="button" class="delete-sv" data-id="' . (int)$row['id'] . '">DELETE</button>
         </td>
       </tr>';
@@ -64,6 +63,7 @@ if ($num>0){
 
 ?>
 
+<!--add-->
 <dialog id="insert">
   <button type="button" id="cancel">Close</button>
     <iframe src="supervisor_insert.php" title="Add supervisor" width="700" height="600"></iframe>
@@ -83,6 +83,29 @@ document.getElementById('cancel').addEventListener('click', () => {
 });
 </script>
 
+<!--edit-->
+<dialog id="update">
+  <button type="button" id="cancel-update">Close</button>
+    <iframe id="update-frame" src="about:blank" title="Update" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const updateDialog = document.getElementById('update');
+
+document.querySelectorAll('.update-supervisor').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.getElementById('update-frame').src=
+        'supervisor_update.php?id=' + encodeURIComponent(button.dataset.id);
+        updateDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-update').addEventListener('click', () => {
+    updateDialog.close();
+});
+</script>
+
+<!--delete-->
 <dialog id="delete-confirmation">
     <form action="supervisor_delete.php" method="post">
         <h2>Delete Student</h2>
@@ -107,6 +130,3 @@ document.getElementById('cancel-delete').addEventListener('click', () => {
     deleteDialog.close();
 });
 </script>
-<?php
-include ('./includes/footer.html');
-?>

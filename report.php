@@ -12,7 +12,6 @@ include ('./includes/header_admin.html');
         <form id="reportForm" method="get" action="generate_sv_report.php">
             Month: <input type="number" name="month" min="1" max="12"><br><br>
             Year: <input type="number" name="year" min="2000" required><br>
-
         <label for="reportType">Type:</label>
         <select id="reportType" required onchange="document.getElementById('reportForm').action = this.value">
             <option value="">Select report type</option>

@@ -64,7 +64,7 @@ if ($num>0){
         <td>
             <form action="instrument_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="submit">Edit</button> </form><br>
+            <button type="button" class="update-instrument" data-id="' . (int)$row['id'] . '">Edit</button> </form></br>
             <button type="button" class="delete-instrument" data-id="' . (int)$row['id'] . '">DELETE</button>
           </form>
         </td>
@@ -77,7 +77,7 @@ if ($num>0){
 }
 
 ?>
-
+<!--add-->
 <dialog id="insert">
   <button type="button" id="cancel">Close</button>
     <iframe src="instrument_insert.php" title="Add instrument" width="700" height="600"></iframe>
@@ -97,6 +97,29 @@ document.getElementById('cancel').addEventListener('click', () => {
 });
 </script>
 
+<!--edit-->
+<dialog id="update">
+  <button type="button" id="cancel-update">Close</button>
+    <iframe id="update-frame" src="about:blank" title="Update" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const updateDialog = document.getElementById('update');
+
+document.querySelectorAll('.update-instrument').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.getElementById('update-frame').src=
+        'instrument_update.php?id=' + encodeURIComponent(button.dataset.id);
+        updateDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-update').addEventListener('click', () => {
+    updateDialog.close();
+});
+</script>
+
+<!--delete-->
 <dialog id="delete-confirmation">
     <form action="instrument_delete.php" method="post">
         <h2>Delete Instrument</h2>
@@ -121,8 +144,3 @@ document.getElementById('cancel-delete').addEventListener('click', () => {
     deleteDialog.close();
 });
 </script>
-
-<?php
-
-include ('./includes/footer.html');
-?>

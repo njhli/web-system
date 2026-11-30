@@ -1,8 +1,6 @@
 <?php 
 
 $page_title = 'UPDATE Student';
-include ('./includes/header_admin.html');
-
 require_once ('db.php'); // Connect to the db.
 global $dbc;
 
@@ -98,58 +96,38 @@ if (isset($_POST['update'])) {
     }
         $charges = $durationHours * (float) $rateRow ['rate'];
         // Update the car details
-        $query = "UPDATE instrument_usage SET student_id = ?, instrument_id = ?, usage_date = ?, start_time = ?, end_time = ?, charges = ? WHERE id = ?";
+        $query = "UPDATE instrument_usage SET student_id = ?, instrument_id = ?, usage_date = ?, start_time = ?, end_time = ?, charges = ?, duration = ? WHERE id = ?";
         $stmt = mysqli_prepare($dbc, $query); // Run the query
         
         mysqli_stmt_bind_param($stmt,
-        "iisssdi",
+        "iisssddi",
         $student_id,
         $instrument_id,
         $usage_date,
         $start_time,
         $end_time,
         $charges,
+        $durationHours,
         $id
         );
 
-        if (!mysqli_stmt_execute($stmt)){
-            $saveOk = true;
-        }else{
-            $insertError = mysqli_stmt_error($stmt);
+        $updated = mysqli_stmt_execute($stmt);
+        if ($updated) {
+            echo '<h1>Updated successfully!</h1>';
+        } else {
+            echo '<h1>Error!</h1>
+            <p class="error">Could not update the details due to a system error. Please try again.</p>';
         }
-        mysqli_stmt_close($stmt);
-          //  $result = @mysqli_stmt_execute($stmt); // Run the query.
-            
-            if ($saveOk) { 
-                // Print a success message.
-                echo '<h1 id="mainhead">Thank you!</h1>
-                <p>The record has been added successfully.</p><p><br /></p>';    
-            
-                // Include the footer and quit the script (to not show the form).
-                include ('./includes/footer.html'); 
-                exit();
-            } else { // If it did not run OK.
-                echo '<h1 id="mainhead">System Error</h1>
-                <p class="error">The student could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
-                echo '<p>' . mysqli_error($dbc)  . '<br /><br />Query: ' . $insertError . '</p>'; // Debugging message.
-                include ('./includes/footer.html'); 
-                exit();
-            }
-                
-    } else { // Report the errors.
-    
-        echo '<h1 id="mainhead">Error!</h1>
+    } else {
+        // Report the errors
+        echo '<h1>Error!</h1>
         <p class="error">The following error(s) occurred:<br />';
-        foreach ($errors as $msg) { // Print each error.
+        foreach ($errors as $msg) {
             echo " - $msg<br />\n";
         }
-        echo '</p><p>Please try again.</p><p><br /></p>';
-        
-    } // End of if (empty($errors)) IF.
-
-    mysqli_close($dbc); // Close the database connection.
-        
-} 
+        echo '</p><p>Please try again.</p>';
+    }
+}
 
 // Display the form if cars exist
 if ($usageRow):
@@ -184,5 +162,4 @@ if ($usageRow):
 <?php
 @mysqli_close($dbc); // Close the database connection
 
-include ('./includes/footer.html'); // Include the HTML footer.
 ?>

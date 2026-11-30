@@ -39,5 +39,4 @@ if (isset($_POST['delete'])) {
 
 @mysqli_close($dbc); // Close the database connection
 
-include ('./includes/footer.html'); // Include the HTML footer.
 ?>

@@ -91,7 +91,7 @@ if (isset($_POST['submit'])) {
 } // End of the main Submit conditional.
 ?>
 
-<h2>INSERT NEW STUDENT</h2>
+<h2>INSERT NEW SUPERVISOR</h2>
 <form action="supervisor_insert.php" method="post">
     <p>Title: 
     		<select name="title" class="select" required>
