@@ -12,7 +12,7 @@ $query = "SELECT id, acronym, instrument_name, model, manufacturer,
           FROM analytical_instrument
           WHERE (? = '' OR acronym LIKE ? OR instrument_name LIKE ?
                  OR model LIKE ? OR manufacturer LIKE ?)
-          ORDER BY id ASC";
+          ORDER BY id DESC";
 
 $stmt = mysqli_prepare($dbc, $query);
 mysqli_stmt_bind_param($stmt, "sssss", $search, $like, $like, $like, $like);

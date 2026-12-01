@@ -96,9 +96,11 @@ if (isset($_POST['update'])) {
         $updated = mysqli_stmt_execute($stmt);
         if ($updated) {
             echo '<h1>Updated successfully!</h1>';
+            exit();
         } else {
             echo '<h1>Error!</h1>
             <p class="error">Could not update the details due to a system error. Please try again.</p>';
+            exit();
         }
     } else {
         // Report the errors
