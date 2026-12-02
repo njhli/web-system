@@ -1,64 +1,79 @@
 <?php
+session_start();
+require_once "db.php";
 
 $username = trim($_POST["username"] ?? "");
 $password = $_POST["password"] ?? "";
-$message = "";
-$statusCode = 200;
+$selected_role = trim($_POST["role"] ?? "");
+$errors = [];
+$success_message = "";
 
-if ($_SERVER["REQUEST_METHOD"] !== "GET" && $_SERVER["REQUEST_METHOD"] !== "POST") {
-    http_response_code(405);
-    header("Allow: GET, POST");
-    exit("Method not allowed");
-}
+if ($_SERVER["REQUEST_METHOD"] === "POST"){
+    $username = trim($_POST["username"] ?? "");
+    $password = $_POST["password"] ?? "";
+    $confirm_password = $_POST["confirm_password"] ?? "";
+    $selected_role = trim($_POST["role"] ?? "");
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if ($username === "" || strlen($username) > 50 || strlen($password) < 5) {
-        $statusCode = 400;
-        $message = "Username is required (maximum 50 characters) and password must be at least 5 characters.";
-    } else {
-        require_once "db.php";
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    if ($username === ""){
+        $errors[] = "Please enter a username.";
+    }
+    if ($password === ""){
+        $errors[] = "Please enter a password.";
+    } elseif (strlen($password) < 5){
+        $errors[] = "Password must be at least 5 characters long.";
+    }
+    $allowed_roles = ["admin", "operator", "user"];
+    if(!in_array($selected_role, $allowed_roles)){
+        $errors[] = "Please select a valid role.";
+    }
+    if ($confirm_password !== $password){
+        $errors[] = "Passwords do not match.";
+    }
 
-        $statement = $dbc->prepare(
-            "INSERT INTO users (username, password_hash) VALUES (?, ?)"
-        );
+    if (empty($errors)){
+        $check_stmt = mysqli_prepare($dbc, "SELECT id FROM users WHERE username = ? LIMIT 1");
+        mysqli_stmt_bind_param($check_stmt, "s", $username);
+        mysqli_stmt_execute($check_stmt);
+        mysqli_stmt_store_result($check_stmt);
 
-        if ($statement === false) {
-            $statusCode = 500;
-            $message = "Unable to prepare registration.";
-        } else {
-            $statement->bind_param("ss", $username, $passwordHash);
-
-            try {
-                if ($statement->execute()) {
-                    $statement->close();
-                    $dbc->close();
-                    header("Location: login.html?registered=1");
-                    exit();
-                }
-
-                $statusCode = 500;
-                $message = "Unable to register account.";
-            } catch (mysqli_sql_exception $exception) {
-                if ($exception->getCode() === 1062) {
-                    $statusCode = 409;
-                    $message = "Username already exists.";
-                } else {
-                    $statusCode = 500;
-                    $message = "Unable to register account.";
-                }
+        if (mysqli_stmt_num_rows($check_stmt) > 0) {
+            $errors[] = "An account with that username already exists.";
+        }
+        mysqli_stmt_close($check_stmt);
+    }
+    if (empty($errors)){
+        $password_hash = password_hash($password, PASSWORD_DEFAULT);
+        mysqli_begin_transaction($dbc);
+        $insert_stmt = mysqli_prepare($dbc, "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)");
+        mysqli_stmt_bind_param($insert_stmt, "sss", $username, $password_hash, $selected_role);
+        if (mysqli_stmt_execute($insert_stmt)){
+            $id = mysqli_insert_id($dbc);
+            mysqli_stmt_close($insert_stmt);
+            if ($selected_role === "admin"){
+                $role = "admin";
+            } elseif ($selected_role === "operator"){
+                $role = "operator";
+            } else {
+                $role = "user";
             }
 
-            $statement->close();
+            $role_stmt = mysqli_prepare($dbc, "INSERT INTO $role (id) VALUES (?)");
+            mysqli_stmt_bind_param($role_stmt, "i", $id);
+            if (mysqli_stmt_execute($role_stmt)){
+                mysqli_stmt_close($role_stmt);
+                mysqli_commit($dbc);
+                mysqli_close($dbc);
+                header("Location: login.html?registered=1");
+                exit();
+            } mysqli_stmt_close($role_stmt);
+        } else{
+            mysqli_stmt_close($insert_stmt);
         }
-
-        $dbc->close();
+        mysqli_rollback($dbc);
+        $errors[] = "Registration failed. Please try again.";
     }
 }
-
-http_response_code($statusCode);
-$safeUsername = htmlspecialchars($username, ENT_QUOTES, "UTF-8");
-$safeMessage = htmlspecialchars($message, ENT_QUOTES, "UTF-8");
+$safeMessage = htmlspecialchars(implode(" ", $errors), ENT_QUOTES, "UTF-8");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,14 +92,24 @@ $safeMessage = htmlspecialchars($message, ENT_QUOTES, "UTF-8");
         <?php endif; ?>
         <form action="register.php" method="post">
             <label for="username">Username</label>
-            <input id="username" type="text" name="username" maxlength="50" value="<?php echo $safeUsername; ?>" required>
+            <input id="username" type="text" name="username" maxlength="50" value="<?php echo htmlspecialchars($username); ?>" required>
 
             <label for="password">Password (at least 5 characters)</label>
             <input id="password" type="password" name="password" minlength="5" required>
+            <label for="confirm_password">Confirm Password</label>
+            <input id="confirm_password" type="password" name="confirm_password" minlength="5" required>
+
+            <label for="role">Role</label>
+            <select name="role" class="select" required>
+                <option value="">Select role</option>
+                <option value="admin" <?php if($selected_role === "admin") echo "selected"; ?>>Admin</option>
+                <option value="operator" <?php if($selected_role === "operator") echo "selected"; ?>>Operator</option>
+                <option value="user" <?php if($selected_role === "user") echo "selected"; ?>>User</option>
+            </select>
 
             <button type="submit">Register</button>
+            <p class="login-link">Already have an account? <a href="login.html">Login here</a></p>
         </form>
-        <p><a href="login.html">Login here</a></p>
     </section>
 </main>
 </body>

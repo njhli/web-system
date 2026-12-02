@@ -1,8 +1,14 @@
 <?php
-$page_title = 'ANALYTICAL INSTRUMENT USAGE';
-include ('./includes/header_admin.html');
+session_start();
 
+if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
+    header("Location: login.html");
+    exit;
+}
+
+$page_title = 'ANALYTICAL INSTRUMENT USAGE'; 
 require_once ('db.php'); // Connect to the db.
+include "./includes/header_admin.html";
 global $dbc;
 
 $search = trim($_GET ['search']??'');
