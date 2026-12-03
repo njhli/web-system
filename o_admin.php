@@ -1,10 +1,10 @@
 <?php
 
 $page_title = 'Dashboard';
-include ('./includes/header_admin.html');
+include ('./includes/header_operator.html');
 ?>
 
-<form action="a_admin.php" method="post">
+<form action="o_admin.php" method="post">
 	<p><h2>Online Car Rental System: </h2>
 	<ol>
 		<li>Develop a form for admins to add new car entries with details like name.</li>
