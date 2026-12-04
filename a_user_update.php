@@ -35,24 +35,25 @@ if (isset($_POST['update'])) {
     } else {
         $id = $_POST['id'];
     }
+
+    if (empty($_POST['first_name'])) {
+        $errors[] = 'You forgot to enter the first name.';
+    } else {
+        $first_name = trim($_POST['first_name']);  
+    }
+
+    if (empty($_POST['last_name'])){
+        $errors[] = 'You forgot to enter the last name.';
+    } else {
+        $last_name = trim($_POST['last_name']);
+    }
+
     // Check for car name.
     if (empty(trim($_POST['username']))) {
         $errors[] = 'You forgot to enter the username.';
     } else {
         $username = trim($_POST['username']);
     }
-
-    if (empty($_POST['password'])) {
-        $errors[] = 'You forgot to enter the password.';
-    } else {
-        $password = $_POST['password'];
-    }
-
-    if (empty($_POST['confirm_password'])) {
-        $errors[] = 'You forgot to confirm the password.';
-    } elseif ($_POST['confirm_password'] !== $_POST['password']) {
-        $errors[] = 'The passwords do not match.';
-    } 
 
    // check for car manufacturer 
    if (empty($_POST['role'])) {
@@ -74,10 +75,9 @@ if (isset($_POST['update'])) {
     }
 
     if (empty($errors)) { // If everything's okay.
-            $password_hash = password_hash($password, PASSWORD_DEFAULT);
-            $update_stmt = mysqli_prepare($dbc, "UPDATE users SET username = ?, password_hash = ?, role = ? WHERE id = ?");
+            $update_stmt = mysqli_prepare($dbc, "UPDATE users SET username = ?, first_name = ?, last_name = ?, role = ? WHERE id = ?");
 
-            mysqli_stmt_bind_param($update_stmt, "sssi", $username, $password_hash, $role, $id);
+            mysqli_stmt_bind_param($update_stmt, "ssssi", $username, $first_name, $last_name, $role, $id);
 
             if (mysqli_stmt_execute($update_stmt)){
                 mysqli_stmt_close($update_stmt);
@@ -134,24 +134,23 @@ if (isset($_POST['update'])) {
                 id="username"
                 name="username"
                 maxlength="50"
-                value="<?= htmlspecialchars($selectedUsername['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                required>
+                value="<?= htmlspecialchars($selectedUsername['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-            <label for="password">Password</label>
+            <label for="first_name">First Name</label>
             <input
-                type="password"
-                id="password"
-                name="password"
-                minlength="5"
-                required>
+                type="text"
+                id="first_name"
+                name="first_name"
+                maxlength="50"
+                value="<?= htmlspecialchars($selectedUsername['first_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-            <label for="confirm_password">Confirm Password</label>
+            <label for="last_name">Last Name</label>
             <input
-                type="password"
-                id="confirm_password"
-                name="confirm_password"
-                minlength="5"
-                required>
+                type="text"
+                id="last_name"
+                name="last_name"
+                maxlength="50"
+                value="<?= htmlspecialchars($selectedUsername['last_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
             <label for="role">Role</label>
             <select id="role" name="role" required>

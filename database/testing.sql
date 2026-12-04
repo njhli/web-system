@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 27, 2026 at 10:24 AM
+-- Generation Time: Dec 04, 2026 at 08:50 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `instrument_management`
+-- Database: `testing`
 --
 
 -- --------------------------------------------------------
@@ -49,14 +49,13 @@ INSERT INTO `analytical_instrument` (`id`, `acronym`, `instrument_name`, `model`
 (6, 'FESEM', 'Field-Emission Scanning Electron Microscope', 'Quanta400F', 'FEI', '', NULL, 50.00, '2026-10-19 07:39:14'),
 (7, 'TGA1', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'TGA-DSC1', 'Metler Toledo', '', NULL, 30.00, '2026-10-29 08:55:35'),
 (8, 'TGA2', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'STA6000', 'Perkin Elmer', '', NULL, 30.00, '2026-10-30 06:47:50'),
-(9, 'UV-Vis', 'UV-Vis Spectrometer', 'Lamda 35', 'Perkin Elmer', '', '0000-00-00', 20.00, '2026-11-04 03:03:22'),
+(9, 'UV-Vis', 'UV-Vis Spectrometer', 'Lamda 35', 'Perkin Elmer', NULL, NULL, 20.00, '2026-11-04 03:03:22'),
 (11, 'XRD', 'Powder X-ray Diffraction System', 'X\'pert Powder Pro', 'PANalytical', '', NULL, 30.00, '2026-11-11 03:26:15'),
 (12, 'Zetasizer', 'Nano-Particle Analyzer', 'Nano zs', 'Malvern', '', NULL, 20.00, '2026-11-11 03:26:56'),
 (13, 'GCMS', 'Gas chromatography–mass spectrometry', 'Clarus 680', 'Perkin Elmer', '', NULL, 30.00, '2026-11-11 03:27:32'),
 (14, 'HPLC', 'High Performance Liquid Chromatography', 'Infinity 2600', 'Agilent', '', NULL, 20.00, '2026-11-11 03:28:04'),
 (15, 'DMA', 'Dynamic Mechanical Analyzer', 'DMA8000', 'Perkin Elmer', '', NULL, 20.00, '2026-11-11 03:29:05'),
-(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-11 03:29:46'),
-(23, 'test', 'test', 'test', 'test', NULL, NULL, 1212.04, '2026-11-26 04:40:17');
+(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-11 03:29:46');
 
 -- --------------------------------------------------------
 
@@ -130,10 +129,12 @@ INSERT INTO `instrument_usage` (`id`, `student_id`, `instrument_id`, `usage_date
 (22, 12, 11, '2026-11-16', '14:26:00', '21:26:00', 210.00, '2026-11-11 06:27:01', NULL),
 (23, 12, 5, '2026-11-16', '14:26:00', '21:26:00', 210.00, '2026-11-11 06:27:01', NULL),
 (24, 19, 13, '2026-11-25', '10:30:00', '19:33:00', 271.50, '2026-11-25 04:33:45', NULL),
-(25, 19, 14, '2026-11-25', '10:30:00', '19:33:00', 181.00, '2026-11-25 04:33:45', NULL),
+(25, 19, 14, '2026-11-25', '10:30:00', '19:33:00', 181.00, '2026-11-25 04:33:45', 9.05),
 (26, 26, 14, '2026-11-26', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', NULL),
-(27, 26, 9, '2026-11-26', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', NULL),
-(28, 26, 12, '2026-11-26', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', NULL);
+(27, 26, 9, '2026-11-26', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', 7.00),
+(28, 26, 15, '2026-11-30', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', 7.00),
+(29, 34, 6, '2026-11-30', '09:57:00', '21:57:00', 600.00, '2026-11-30 01:57:41', 12.00),
+(31, 34, 13, '2026-11-27', '11:07:00', '23:07:00', 360.00, '2026-11-30 03:07:08', 12.00);
 
 -- --------------------------------------------------------
 
@@ -169,7 +170,8 @@ INSERT INTO `student` (`id`, `full_name`, `department_id`, `email_address`, `cre
 (24, 'kimi', 2, 'kimi@test.com', '2026-11-05 07:03:15', 2),
 (25, 'sharifah', 5, 'sharifah@test.com', '2026-11-05 07:03:46', 1),
 (26, 'bella', 13, 'bella@test.com', '2026-11-06 02:46:15', 2),
-(28, 'fikriah', 14, 'fikriah@test.com', '2026-11-11 07:34:08', 1);
+(28, 'fikriah', 14, 'fikriah@test.com', '2026-11-11 07:34:08', 1),
+(34, 'jena', 4, 'qqq@aa.my', '2026-11-30 01:26:13', 9);
 
 -- --------------------------------------------------------
 
@@ -194,7 +196,8 @@ INSERT INTO `supervisor` (`id`, `title`, `Supervisor_Name`, `department_id`) VAL
 (3, 'Ms', 'Diyana', 3),
 (4, 'Prof', 'kamarul', 8),
 (5, 'Dr', 'Faridah', 12),
-(9, 'Dr', 'Hana', 14);
+(9, 'Dr', 'Hana Munirah', 14),
+(10, 'Dr', 'Shahrul Nizam', 3);
 
 -- --------------------------------------------------------
 
@@ -210,15 +213,19 @@ CREATE TABLE `users` (
   `last_name` varchar(50) DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `role` enum('admin','operator','user') DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `password_hash`, `first_name`, `last_name`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'najihah', '$2y$12$R68PI6oPbOuT6Tdf6qmiFe5FAWmDe5fLyPfCIgPvcfWdS3.17JSP6', NULL, NULL, 1, '2026-11-11 03:08:14', '2026-11-11 03:08:14');
+INSERT INTO `users` (`id`, `username`, `password_hash`, `first_name`, `last_name`, `is_active`, `created_at`, `updated_at`, `role`) VALUES
+(1, 'najihah', '$2y$12$rIUMNQ8YUwZHK0jhff/0/OpNUEhLiPBdRUbu52xkDO/.is/k0qcR6', NULL, NULL, 1, '2026-11-11 03:08:14', '2026-12-02 09:31:51', 'admin'),
+(2, 'maju', '$2y$12$1b.bO5/jVKpKNVaW9eBF9uxaqNJyJkEIyzEOvGV24bBolyg1UiKOO', 'maju', 'jaya', 1, '2026-12-01 07:22:40', '2026-12-04 04:23:41', 'operator'),
+(7, 'akmal', '$2y$12$JpV2IYp5gFTZMO9VSNcF.OJkbEmIJ4Pv5NUhmvAEBSNwVbGRKkTAm', 'akmal', 'ahmad', 1, '2026-12-02 07:02:53', '2026-12-04 04:38:54', 'user'),
+(8, 'salmah', '$2y$12$YTZOFQNZQekNb7lKZCMUNOX.k92kOMAX1jK2G.93/tCG03hcnsJlC', 'salmah', 'ikhwan', 1, '2026-12-02 07:36:06', '2026-12-04 03:51:19', 'admin');
 
 --
 -- Indexes for dumped tables
@@ -275,7 +282,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `analytical_instrument`
 --
 ALTER TABLE `analytical_instrument`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `department`
@@ -287,25 +294,25 @@ ALTER TABLE `department`
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
 -- AUTO_INCREMENT for table `student`
 --
 ALTER TABLE `student`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `supervisor`
 --
 ALTER TABLE `supervisor`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- Constraints for dumped tables

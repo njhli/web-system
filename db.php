@@ -3,7 +3,7 @@
 DEFINE ('DB_USER', 'root');
 //DEFINE ('DB_PASSWORD', 'NO');
 DEFINE ('DB_HOST', 'localhost');
-DEFINE ('DB_NAME', 'instrument_management');
+DEFINE ('DB_NAME', 'testing');
 
 // Make the MySQL connection.
 $dbc = @mysqli_connect(DB_HOST, DB_USER) OR die ('Could not connect to MySQL: ' . mysqli_connect_error() );
