@@ -47,7 +47,6 @@ if ($num>0){
         <td align="left"><b>svc_contract</b></td>
         <td align="left"><b>PM date</b></td>
         <td align="left"><b>Rate</b></td>
-        <td align="left"><b>Upload</b></td>
         <td align="left"><b>Action</b></td>
     </tr>';
 
@@ -60,13 +59,6 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['svc_contract'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['pm_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
-        <td>
-            <form action="data_upload.php" method="post" enctype="multipart/form-data">
-            <input type="hidden" name="acronym" value="' . htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '">
-            <input type="file" name="data_upload" accept=".pdf, .docx, .doc" required>
-            <button type="submit">Upload</button>
-            </form>
-        </td>
         <td>
             <form action="instrument_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">

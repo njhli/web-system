@@ -140,17 +140,17 @@ if (isset($_POST['submit'])) {
 
 <h2>INSERT USAGE</h2>
 <form action="usage_insert.php" method="post">
-<link rel="stylesheet" href="includes/layout.css">
-    <p>Full Name: </p>
-        <input type="hidden" name="student_id" id="student_id">
-        <div class="dropdown">
-            <button type="button" class="dropbtn" id="studentButton" onclick="myFunction()">Select name</button>
-            <div id="myDropdown" class="dropdown-content">
-                <input type="text" placeholder="search" id="myInput" onkeyup="filterFunction()">
-                <?php while ($row=mysqli_fetch_assoc($studentOptions)): ?>
-                    <a href="#" data-id="<?= (int)$row['id'] ?>"
-                    onclick="selectStudent(event, this)"><?= htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8') ?>
-                    </a><?php endwhile; ?></div></div>
+    <p>Full Name: <select id="student_id" name="student_id" required>
+                    <option value="" disabled selected>Select name</option>
+                    <option value="" ></option>
+                    <?php
+                        while ($row = mysqli_fetch_assoc($studentOptions)):
+                    ?>
+                    <option value="<?= (int)$row['id'] ?>"> 
+                        <?= htmlspecialchars($row['full_name']??'', ENT_QUOTES, 'UTF-8')?>
+                    </option>
+                    <?php endwhile; ?>
+                    </select></p>
     <p>Instrument:</p>
         <?php while ($row = mysqli_fetch_assoc($instrumentOptions)): ?>
             <label>
@@ -163,24 +163,3 @@ if (isset($_POST['submit'])) {
     <p>End Time: <input type="time" id="end_time" name="end_time" value="<?php if (isset($_POST['end_time'])) echo $_POST['end_time']; ?>" /></p>
     <p><input type="submit" name="submit" value="INSERT" /></p>
 </form>
-<script>
-function selectStudent(event, option) {
-    event.preventDefault();
-    document.getElementById('student_id').value = option.dataset.id;
-    document.getElementById('studentButton').textContent = option.textContent.trim();
-    document.getElementById('myDropdown').classList.remove('show');
-}
-function myFunction() {
-    document.getElementById('myDropdown').classList.toggle('show');
-}
-
-function filterFunction() {
-    const filter = document.getElementById('myInput').value.toUpperCase();
-    const links = document.getElementById('myDropdown').getElementsByTagName('a');
-
-    for (const link of links) {
-        link.style.display =
-            link.textContent.toUpperCase().includes(filter) ? '' : 'none';
-    }
-}
-</script>

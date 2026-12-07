@@ -55,6 +55,7 @@ $num = @mysqli_num_rows($result);
     <button type = "submit">Search</button>
     <a href="o_usage_view.php">Clear</a>
     <button type="button" class="insert-usage">Add</button>
+    <button type="button" class="upload-report">Upload Report</button>
     </p>
 </form>
 <?php
@@ -116,6 +117,26 @@ document.querySelectorAll('.insert-usage').forEach((button) => {
 
 document.getElementById('cancel').addEventListener('click', () => {
     insertDialog.close();
+});
+</script>
+
+<!--upload report-->
+<dialog id="upload">
+  <button type="button" id="cancel-upload">Close</button>
+    <iframe src="o_upload_report.php" title="Add usage" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const uploadDialog = document.getElementById('upload');
+
+document.querySelectorAll('.upload-report').forEach((button) => {
+    button.addEventListener('click', () => {
+        uploadDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-upload').addEventListener('click', () => {
+    uploadDialog.close();
 });
 </script>
 
