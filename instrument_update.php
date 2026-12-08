@@ -1,5 +1,7 @@
 <?php 
 
+require_once __DIR__ . '/includes/profile1.php';
+
 $page_title = 'UPDATE INSTRUMENT DETAILS';
 
 require_once ('db.php'); // Connect to the db.

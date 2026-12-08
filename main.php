@@ -9,6 +9,8 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
     exit;
 }
 
+require_once __DIR__ . "/includes/profile1.php";
+
 // 2) Redirect based on exact role strings (lowercase)
 switch ($_SESSION["role"]) {
     case "admin":
@@ -20,8 +22,11 @@ switch ($_SESSION["role"]) {
     case "operator":
         header("Location: o_admin.php");
         exit;
-    case "user":
+    case "student":
         header("Location: u_admin.php");
+        exit;
+    case "academic_staff":
+        header("Location: s_admin.php");
         exit;
     default:
         // Unexpected role → logout or back to login

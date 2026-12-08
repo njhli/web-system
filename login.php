@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // If no errors, proceed
     if (empty($username_err) && empty($password_err) && empty($selected_role_err)) {
-        $sql = "SELECT u.id, u.username, u.password_hash, r.id AS role_id, r.role_name AS role
+        $sql = "SELECT u.id, u.username, u.password_hash, r.id AS role_id, r.role_name AS role, u.profile_completed
                 FROM users u
                 JOIN roles r ON u.role_id = r.id
                 WHERE u.username = ? AND u.is_active = 1
@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 mysqli_stmt_store_result($stmt);
 
                 if (mysqli_stmt_num_rows($stmt) == 1) {
-                    mysqli_stmt_bind_result($stmt, $id, $username, $password_hash, $role_id, $role_name);
+                    mysqli_stmt_bind_result($stmt, $id, $username, $password_hash, $role_id, $role_name, $profile_completed);
                     if (mysqli_stmt_fetch($stmt)) {
                         if (is_string($password_hash) && password_verify($password, $password_hash))  {
                             if ($selected_role == $role_id) {
@@ -54,6 +54,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 $_SESSION["role"] = $role_name;
                                 $_SESSION["role_id"] = $role_id;
 								$_SESSION["id"] = $id;
+                                $needsProfile = in_array($role_name, ['student', 'operator','academic_staff'], true);
+                                if ($needsProfile && (int)$profile_completed === 0){
+                                    header("location: complete_profile.php");
+                                    exit;
+                                }
                                 header("location: main.php");
                                 exit;
                             } else {

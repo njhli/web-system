@@ -7,6 +7,8 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true
     exit;
 }
 
+require_once __DIR__ . "/includes/profile1.php";
+
 $page_title = 'UPDATE USER DETAILS'; 
 require_once ('db.php'); // Connect to the db.
 //include "./includes/header_admin.html";

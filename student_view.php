@@ -17,22 +17,31 @@ $query = "SELECT
             s.id,
             s.full_name,
             s.department_id,
-            d.department AS department_name,
+            d.department_name,
             s.email_address,
             s.supervisor_id,
             sp.title AS supervisor_title,
-            sp.Supervisor_Name AS supervisor_name,
+            sp.supervisor_name,
             s.created_at
         FROM student AS s
         LEFT JOIN department AS d
             ON d.id = s.department_id
         LEFT JOIN supervisor AS sp
             ON sp.id = s.supervisor_id
-        WHERE (?= '' OR s.full_name LIKE ? OR d.department LIKE ? OR sp.title LIKE ? OR sp.Supervisor_Name LIKE ?)
+        WHERE (?= '' OR s.full_name LIKE ? OR d.department_name LIKE ? OR sp.title LIKE ? OR sp.supervisor_name LIKE ?)
         ORDER BY s.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
+if ($stmt === false) {
+    error_log('Student list query preparation failed: ' . mysqli_error($dbc));
+    http_response_code(500);
+    exit('Unable to load student records.');
+}
 mysqli_stmt_bind_param($stmt, "sssss", $search, $like, $like, $like, $like);
-mysqli_stmt_execute($stmt);
+if (!mysqli_stmt_execute($stmt)) {
+    error_log('Student list query execution failed: ' . mysqli_stmt_error($stmt));
+    http_response_code(500);
+    exit('Unable to load student records.');
+}
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
 ?>
