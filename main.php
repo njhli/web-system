@@ -14,6 +14,9 @@ switch ($_SESSION["role"]) {
     case "admin":
         header("Location: a_admin.php");
         exit;
+    case "manager":
+        header("Location: m_dashboard.php");
+        exit;
     case "operator":
         header("Location: o_admin.php");
         exit;

@@ -144,7 +144,20 @@ if (isset($_POST['submit'])) {
 } // End of the main Submit conditional.
 ?>
 
-<h2>INSERT USAGE</h2>
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Instrument Usage Request</title>
+        <link rel="stylesheet" href="includes/layout.css">
+
+    </head>
+    <body>
+        <main class = "usage-page">
+            <section class = "usage-card">
+
+<h1>INSERT USAGE</h1>
 <form action="u_usage_insert.php" method="post">
 <link rel="stylesheet" href="includes/layout.css">
     <p>Full Name: </p>
@@ -169,24 +182,7 @@ if (isset($_POST['submit'])) {
     <p>End Time: <input type="time" id="end_time" name="end_time" value="<?php if (isset($_POST['end_time'])) echo $_POST['end_time']; ?>" /></p>
     <p><input type="submit" name="submit" value="INSERT" /></p>
 </form>
-<script>
-function selectStudent(event, option) {
-    event.preventDefault();
-    document.getElementById('student_id').value = option.dataset.id;
-    document.getElementById('studentButton').textContent = option.textContent.trim();
-    document.getElementById('myDropdown').classList.remove('show');
-}
-function myFunction() {
-    document.getElementById('myDropdown').classList.toggle('show');
-}
-
-function filterFunction() {
-    const filter = document.getElementById('myInput').value.toUpperCase();
-    const links = document.getElementById('myDropdown').getElementsByTagName('a');
-
-    for (const link of links) {
-        link.style.display =
-            link.textContent.toUpperCase().includes(filter) ? '' : 'none';
-    }
-}
-</script>
+</section>
+</main>
+    </body>
+</html>

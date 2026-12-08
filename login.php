@@ -6,12 +6,16 @@ global $dbc;
 //define
 $username = $password = $selected_role = "";
 $username_err = $password_err = $selected_role_err = $login_err = "";
+$roleOptions = mysqli_query(
+    $dbc,
+    "SELECT id, role_name FROM roles ORDER by role_name"
+);
 
 // When form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = trim($_POST["username"]);
     $password = trim($_POST["password"]);
-    $selected_role = trim($_POST["role"]);
+    $selected_role = (int)($_POST["role"]);
 
     // Email validation
     if (empty($username)) {
@@ -30,20 +34,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // If no errors, proceed
     if (empty($username_err) && empty($password_err) && empty($selected_role_err)) {
-        $sql = "SELECT id, username, password_hash, role FROM users WHERE username = ? AND is_active = 1 LIMIT 1";
+        $sql = "SELECT u.id, u.username, u.password_hash, r.id AS role_id, r.role_name AS role
+                FROM users u
+                JOIN roles r ON u.role_id = r.id
+                WHERE u.username = ? AND u.is_active = 1
+                LIMIT 1";
         if ($stmt = mysqli_prepare($dbc, $sql)) {
             mysqli_stmt_bind_param($stmt, "s", $username);
             if (mysqli_stmt_execute($stmt)) {
                 mysqli_stmt_store_result($stmt);
 
                 if (mysqli_stmt_num_rows($stmt) == 1) {
-                    mysqli_stmt_bind_result($stmt, $id, $username, $password_hash, $role);
+                    mysqli_stmt_bind_result($stmt, $id, $username, $password_hash, $role_id, $role_name);
                     if (mysqli_stmt_fetch($stmt)) {
                         if (is_string($password_hash) && password_verify($password, $password_hash))  {
-                            if (strcasecmp($selected_role, $role) == 0) {
+                            if ($selected_role == $role_id) {
                                 $_SESSION["loggedin"] = true;
                                 $_SESSION["username"] = $username;
-                                $_SESSION["role"] = $role;
+                                $_SESSION["role"] = $role_name;
+                                $_SESSION["role_id"] = $role_id;
 								$_SESSION["id"] = $id;
                                 header("location: main.php");
                                 exit;

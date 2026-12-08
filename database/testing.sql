@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 04, 2026 at 08:50 AM
+-- Generation Time: Dec 08, 2026 at 07:33 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -134,7 +134,30 @@ INSERT INTO `instrument_usage` (`id`, `student_id`, `instrument_id`, `usage_date
 (27, 26, 9, '2026-11-26', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', 7.00),
 (28, 26, 15, '2026-11-30', '10:24:00', '17:24:00', 140.00, '2026-11-26 06:24:46', 7.00),
 (29, 34, 6, '2026-11-30', '09:57:00', '21:57:00', 600.00, '2026-11-30 01:57:41', 12.00),
-(31, 34, 13, '2026-11-27', '11:07:00', '23:07:00', 360.00, '2026-11-30 03:07:08', 12.00);
+(31, 34, 13, '2026-11-27', '11:07:00', '23:07:00', 360.00, '2026-11-30 03:07:08', 12.00),
+(32, 12, 14, '2026-12-08', '08:00:00', '12:00:00', 80.00, '2026-12-08 03:29:42', 4.00);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `roles`
+--
+
+CREATE TABLE `roles` (
+  `id` int(11) NOT NULL,
+  `role_name` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `roles`
+--
+
+INSERT INTO `roles` (`id`, `role_name`) VALUES
+(5, 'academic staff'),
+(1, 'admin'),
+(2, 'manager'),
+(3, 'operator'),
+(4, 'student');
 
 -- --------------------------------------------------------
 
@@ -202,6 +225,32 @@ INSERT INTO `supervisor` (`id`, `title`, `Supervisor_Name`, `department_id`) VAL
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `upload_file`
+--
+
+CREATE TABLE `upload_file` (
+  `id` int(11) NOT NULL,
+  `student_id` int(11) NOT NULL,
+  `usage_id` int(11) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `file_name` varchar(255) NOT NULL,
+  `file_type` varchar(255) NOT NULL,
+  `uploaded_on` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `upload_file`
+--
+
+INSERT INTO `upload_file` (`id`, `student_id`, `usage_id`, `title`, `description`, `file_name`, `file_type`, `uploaded_on`) VALUES
+(1, 15, 8, 'teee', NULL, '1f224fde5ea7f4908c131d22176657df.pdf', 'application/octet-stream', '2026-12-08 02:57:59'),
+(2, 15, 8, 'teee', NULL, '3437ca195c693468633af6e69b68c44b.pdf', 'application/octet-stream', '2026-12-08 02:59:27'),
+(3, 15, 8, 'teee', NULL, 'b4ef52834499f902b1ea97bea896b879.pdf', 'application/octet-stream', '2026-12-08 03:03:25');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `users`
 --
 
@@ -211,21 +260,16 @@ CREATE TABLE `users` (
   `password_hash` varchar(255) NOT NULL,
   `first_name` varchar(50) DEFAULT NULL,
   `last_name` varchar(50) DEFAULT NULL,
-  `is_active` tinyint(1) DEFAULT 1,
-  `created_at` timestamp NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `role` enum('admin','operator','user') DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `role_id` int(11) NOT NULL,
+  `is_active` tinyint(1) DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `password_hash`, `first_name`, `last_name`, `is_active`, `created_at`, `updated_at`, `role`) VALUES
-(1, 'najihah', '$2y$12$rIUMNQ8YUwZHK0jhff/0/OpNUEhLiPBdRUbu52xkDO/.is/k0qcR6', NULL, NULL, 1, '2026-11-11 03:08:14', '2026-12-02 09:31:51', 'admin'),
-(2, 'maju', '$2y$12$1b.bO5/jVKpKNVaW9eBF9uxaqNJyJkEIyzEOvGV24bBolyg1UiKOO', 'maju', 'jaya', 1, '2026-12-01 07:22:40', '2026-12-04 04:23:41', 'operator'),
-(7, 'akmal', '$2y$12$JpV2IYp5gFTZMO9VSNcF.OJkbEmIJ4Pv5NUhmvAEBSNwVbGRKkTAm', 'akmal', 'ahmad', 1, '2026-12-02 07:02:53', '2026-12-04 04:38:54', 'user'),
-(8, 'salmah', '$2y$12$YTZOFQNZQekNb7lKZCMUNOX.k92kOMAX1jK2G.93/tCG03hcnsJlC', 'salmah', 'ikhwan', 1, '2026-12-02 07:36:06', '2026-12-04 03:51:19', 'admin');
+INSERT INTO `users` (`id`, `username`, `password_hash`, `first_name`, `last_name`, `role_id`, `is_active`) VALUES
+(2, 'najihah', '$2y$12$w7HZyllJWAbN.tmYEEe9UOx3.RSsKVY6Mxc4eKjces0jOQx2YceNy', NULL, NULL, 1, 1);
 
 --
 -- Indexes for dumped tables
@@ -252,6 +296,13 @@ ALTER TABLE `instrument_usage`
   ADD KEY `fk_booking_instrument` (`instrument_id`);
 
 --
+-- Indexes for table `roles`
+--
+ALTER TABLE `roles`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `role_name` (`role_name`);
+
+--
 -- Indexes for table `student`
 --
 ALTER TABLE `student`
@@ -268,11 +319,19 @@ ALTER TABLE `supervisor`
   ADD KEY `department_id` (`department_id`);
 
 --
+-- Indexes for table `upload_file`
+--
+ALTER TABLE `upload_file`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_upload_student` (`student_id`),
+  ADD KEY `fk_upload_usage` (`usage_id`);
+
+--
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`);
+  ADD KEY `role_id` (`role_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -294,7 +353,13 @@ ALTER TABLE `department`
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+
+--
+-- AUTO_INCREMENT for table `roles`
+--
+ALTER TABLE `roles`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `student`
@@ -309,10 +374,16 @@ ALTER TABLE `supervisor`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
+-- AUTO_INCREMENT for table `upload_file`
+--
+ALTER TABLE `upload_file`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Constraints for dumped tables
@@ -337,6 +408,19 @@ ALTER TABLE `student`
 --
 ALTER TABLE `supervisor`
   ADD CONSTRAINT `supervisor_ibfk_1` FOREIGN KEY (`department_id`) REFERENCES `department` (`id`);
+
+--
+-- Constraints for table `upload_file`
+--
+ALTER TABLE `upload_file`
+  ADD CONSTRAINT `fk_upload_student` FOREIGN KEY (`student_id`) REFERENCES `student` (`id`),
+  ADD CONSTRAINT `fk_upload_usage` FOREIGN KEY (`usage_id`) REFERENCES `instrument_usage` (`id`);
+
+--
+-- Constraints for table `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

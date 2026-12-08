@@ -1,88 +1,65 @@
 <?php
-session_start();
+$page_title = 'UPLOADED REPORT';
+include ('./includes/header_user.html');
+require_once('db.php');
 
-if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
-    header("Location: login.html");
-    exit;
-}
-
-$page_title = 'REPORT'; 
-require_once ('db.php'); // Connect to the db.
-include "./includes/header_user.html";
-global $dbc;
-
-// Query for a list of all existing files
-//$sql = 'SELECT `id`, `name`, `mime`, `size`, `created` FROM `file`';
-$sql = "SELECT `id`, `name`, `mime`, `size`, `created` FROM `file` WHERE `username`='$user' AND `pass`='$pas'";
-$result = $dbc->query($sql);
- 
-// Check if it was successfull
-if($result) {
-    // Make sure there are some files in there
-    if($result->num_rows == 0) {
-        echo '<p>There are no files in the database</p>';
-    }
-    else {
-        // Print each file
-        while($row = $result->fetch_assoc()) {
-                ?>
-                    <tr>
-                        <td><?php echo $row['name']; ?></td>
-                        <td><?php echo $row['mime']; ?></td>
-                        <td><?php echo $row['size']; ?></td>
-                        <td><?php echo $row['created']; ?></td>
-                        <?php echo "<td><a href='get_file.php?id={$row['id']}' style='color:#07ac03;'>Download</a></td>";?>
-                        <!--td><a href="get_file.php?id=$row['id'];" style="color:#07ac03;">Download</a></td-->
-                    </tr>     
-                <?php
-                }
-            }
- 
-    // Free the result
-    $result->free();
-}
-else
-{
-    echo 'Error! SQL query failed:';
-    echo "<pre>{$dbc->error}</pre>";
-}
- 
-// Close the mysql connection
-$dbc->close();
-
+$result = $dbc->query(
+    "SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on, s.full_name, ai.acronym
+     FROM upload_file uf
+     JOIN student s ON s.id = uf.student_id
+     JOIN instrument_usage iu ON uf.usage_id = iu.id
+     JOIN analytical_instrument ai ON iu.instrument_id = ai.id
+     ORDER BY uploaded_on DESC"
+);
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>My Documents</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="css/newstyle.css">
-        <style>
-            img[src*="https://cdn.rawgit.com/000webhost/logo/e9bd13f7/footer-powered-by-000webhost-white2.png"] { display: none;}
-        </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="includes/layout.css">
+<title><?= htmlspecialchars($page_title) ?></title>
 </head>
 <body>
-    <br>
-<div class="header">
-	<h2>My Documents</h2>
-</div><form>
-    <!-- Table-->
-    <div style=" align-content: center;">    
-        <table float="center" border="0" style="margin-top:5px; width:auto; font-size: 1vw; margin-left:auto; margin-right:auto;" >
-        <tr>
-                    <td><b>Name</b></td>
-                    <td><b>Type</b></td>
-                    <td><b>Size (bytes)</b></td>
-                    <td><b>Oploaded On</b></td>
-                    <td><b>&nbsp;</b></td>
-        </tr>
- 
-    </table>
-    
+<div class="container">
+    <h2>All Reports</h2>
+    <div id="noticeList">
+        <?php if ($result && $result->num_rows > 0): ?>
+            <table align="center" cellspacing="0" cellpadding="5">
+                <tr>
+                    <th align="left">Student Name</th>
+                    <th align="left">Instrument</th>
+                    <th align="left">Title</th>
+                    <th align="left">File Name</th>
+                    <th align="left">Actions</th>
+                </tr>
+                <?php while ($row = $result->fetch_assoc()): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($row['full_name']) ?></td>
+                        <td><?= htmlspecialchars($row['acronym']) ?></td>
+                        <td><?= htmlspecialchars($row['title']) ?></td>
+                        <td><?= htmlspecialchars($row['file_name']) ?></td>
+                        <td>
+                            <?php $downloadUrl = 'uploads/reports/' . rawurlencode($row['file_name']); ?>
+                            <a href="<?= htmlspecialchars($downloadUrl) ?>" target="_blank">
+                                Download File
+                            </a>
+                        </td>
+                    </tr>
+                <?php endwhile; ?>
+            </table>
+        <?php else: ?>
+            <p class="error">There are currently no reports available.</p>
+        <?php endif; ?>
     </div>
-    </form>
-    <!--/Table-->
-        <script src="js/index.js"></script>
+</div>
 </body>
 </html>
+
+<?php
+if ($result) {
+    $result->free();
+}
+$dbc->close();
+?>

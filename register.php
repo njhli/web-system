@@ -22,10 +22,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST"){
     } elseif (strlen($password) < 5){
         $errors[] = "Password must be at least 5 characters long.";
     }
-    $allowed_roles = ["admin", "operator", "user"];
-    if(!in_array($selected_role, $allowed_roles)){
+
+$role_id = filter_var($selected_role, FILTER_VALIDATE_INT);
+
+if ($role_id === false || $role_id < 1) {
+    $errors[] = "Please select a valid role.";
+} else {
+    $role_check_stmt = mysqli_prepare($dbc, "SELECT id FROM roles WHERE id = ?");
+    mysqli_stmt_bind_param($role_check_stmt, "i", $role_id);
+    mysqli_stmt_execute($role_check_stmt);
+    mysqli_stmt_store_result($role_check_stmt);
+
+    if (mysqli_stmt_num_rows($role_check_stmt) !== 1) {
         $errors[] = "Please select a valid role.";
     }
+
+    mysqli_stmt_close($role_check_stmt);
+}
     if ($confirm_password !== $password){
         $errors[] = "Passwords do not match.";
     }
@@ -44,28 +57,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST"){
     if (empty($errors)){
         $password_hash = password_hash($password, PASSWORD_DEFAULT);
         mysqli_begin_transaction($dbc);
-        $insert_stmt = mysqli_prepare($dbc, "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)");
-        mysqli_stmt_bind_param($insert_stmt, "sss", $username, $password_hash, $selected_role);
-        if (mysqli_stmt_execute($insert_stmt)){
-            $id = mysqli_insert_id($dbc);
+        $insert_stmt = mysqli_prepare($dbc, "INSERT INTO users (username, password_hash, role_id) VALUES (?, ?, ?)");
+        mysqli_stmt_bind_param($insert_stmt, "ssi", $username, $password_hash, $role_id);
+        if (mysqli_stmt_execute($insert_stmt)) {
             mysqli_stmt_close($insert_stmt);
-            if ($selected_role === "admin"){
-                $role = "admin";
-            } elseif ($selected_role === "operator"){
-                $role = "operator";
-            } else {
-                $role = "user";
-            }
-
-            $role_stmt = mysqli_prepare($dbc, "INSERT INTO $role (id) VALUES (?)");
-            mysqli_stmt_bind_param($role_stmt, "i", $id);
-            if (mysqli_stmt_execute($role_stmt)){
-                mysqli_stmt_close($role_stmt);
-                mysqli_commit($dbc);
-                mysqli_close($dbc);
-                header("Location: login.html?registered=1");
-                exit();
-            } mysqli_stmt_close($role_stmt);
+            mysqli_commit($dbc);
+            mysqli_close($dbc);
+            header("Location: login.html?registered=1");
+            exit();
         } else{
             mysqli_stmt_close($insert_stmt);
         }
@@ -102,11 +101,16 @@ $safeMessage = htmlspecialchars(implode(" ", $errors), ENT_QUOTES, "UTF-8");
             <label for="role">Role</label>
             <select name="role" class="select" required>
                 <option value="">Select role</option>
-                <option value="admin" <?php if($selected_role === "admin") echo "selected"; ?>>Admin</option>
-                <option value="operator" <?php if($selected_role === "operator") echo "selected"; ?>>Operator</option>
-                <option value="user" <?php if($selected_role === "user") echo "selected"; ?>>User</option>
+                <?php
+                $roles_result = mysqli_query($dbc, "SELECT id, role_name FROM roles ORDER BY role_name");
+                while ($role = mysqli_fetch_assoc($roles_result)):
+                ?>
+                <option value="<?php echo (int)$role["id"]; ?>"
+                <?php if ((string)$selected_role === (string)$role["id"]) echo "selected"; ?>>
+                <?php echo htmlspecialchars($role["role_name"], ENT_QUOTES, "UTF-8"); ?>
+            </option>
+            <?php endwhile; ?>
             </select>
-
             <button type="submit">Register</button>
             <p class="login-link">Already have an account? <a href="login.html">Login here</a></p>
         </form>

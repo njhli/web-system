@@ -243,7 +243,7 @@ h3 {
 			font-size: 16px;
 		}
 
-        .login-page {
+.login-page {
     flex: 1;
     display: grid;
     place-items: center;
@@ -289,4 +289,28 @@ h3 {
     background-color: rgb(255, 255, 255);
     padding: 20px;
     border-radius: 8px;
+}
+
+.usage-page {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.usage-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.usage-card button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    color: #fff;
+    background: #0074e4;
+    border: 0;
+    cursor: pointer;
 }

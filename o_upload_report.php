@@ -1,151 +1,185 @@
-<?php 
+<?php
 
 $page_title = 'UPLOAD Report';
 include ('./includes/header_operator.html');
-    require_once ('db.php'); // Connect to the db.
-    global $dbc;
+require_once('db.php');
 
-///////////////////////////////////////////////////////////////////////////
+global $dbc;
+
+// Dropdown Usage
 $usageOptions = mysqli_query(
-    $dbc,
-    "SELECT iu.id, s.full_name, ai.acronym
-     FROM instrument_usage AS iu
-     JOIN student AS s ON s.id = iu.student_id
-     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
-     ORDER BY iu.id DESC"
+    $dbc, "SELECT iu.id, s.full_name, i.acronym FROM instrument_usage iu
+    JOIN student s ON s.id = iu.student_id
+    JOIN analytical_instrument i ON i.id = iu.instrument_id
+    ORDER BY iu.id ASC"
 );
 
 if (!$usageOptions) {
-    throw new RuntimeException('Error: ' . mysqli_error($dbc));
+    die('Error: ' . mysqli_error($dbc));
 }
 
-// Check if the form has been submitted.
 $errors = [];
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $usageId = filter_input(INPUT_POST, 'usage_id', FILTER_VALIDATE_INT);
     $title = trim($_POST['title'] ?? '');
-    $description = trim($_POST['description'] ?? '');
     $file = $_FILES['report_file'] ?? null;
 
-    if (!$usageId || $usageId < 1) {
+    // Validation
+    if (!$usageId) {
         $errors[] = 'Choose a usage record.';
     }
 
     if ($title === '') {
-        $errors[] = 'Enter the report title.';
-    }
-
-    if ($description === '') {
-        $errors[] = 'Enter the report description.';
+        $errors[] = 'Enter report title.';
     }
 
     if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
-        $errors[] = 'Choose a file to upload.';
-    } elseif ($file['size'] > 10 * 1024 * 1024) {
-        $errors[] = 'Maximum file size is 10 MB.';
+        $errors[] = 'Choose a file.';
     }
 
+    if (!$errors && $file['size'] > (10 * 1024 * 1024)) {
+        $errors[] = 'Maximum file size is 10MB.';
+    }
+
+    // Get student_id & instrument_id from usages table
     if (!$errors) {
+
+        $stmtUsage = mysqli_prepare(
+            $dbc,
+            "SELECT student_id
+             FROM instrument_usage
+             WHERE id = ?"
+        );
+
+        mysqli_stmt_bind_param($stmtUsage, "i", $usageId);
+        mysqli_stmt_execute($stmtUsage);
+
+        $resultUsage = mysqli_stmt_get_result($stmtUsage);
+        $usageData = mysqli_fetch_assoc($resultUsage);
+
+        mysqli_stmt_close($stmtUsage);
+
+        if (!$usageData) {
+            $errors[] = 'Usage record not found.';
+        } else {
+            $studentId = $usageData['student_id'];
+        }
+    }
+
+    // File validation
+    if (!$errors) {
+
         $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
         $allowedExtensions = ['pdf', 'doc', 'docx'];
 
         if (!in_array($extension, $allowedExtensions, true)) {
-            $errors[] = 'Allowed formats: PDF, DOC or DOCX.';
+            $errors[] = 'Only PDF, DOC and DOCX allowed.';
         }
     }
 
+    // Upload folder
     if (!$errors) {
-        $uploadDir = __DIR__ . DIRECTORY_SEPARATOR . 'uploads'
-            . DIRECTORY_SEPARATOR . 'reports';
 
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
-            $errors[] = 'Upload folder could not be created.';
+        $uploadDir = __DIR__ . '/uploads/reports/';
+
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
         }
     }
 
+    // Save file
     if (!$errors) {
+
         $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
-        $targetPath = $uploadDir . DIRECTORY_SEPARATOR . $storedName;
-        $originalName = basename($file['name']);
+
+        $targetPath = $uploadDir . '/' . $storedName;
 
         if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-            $errors[] = 'Upload file failed.';
+
+            $errors[] = 'Upload failed.';
+
         } else {
+
             $fileInfo = new finfo(FILEINFO_MIME_TYPE);
             $fileType = $fileInfo->file($targetPath);
 
             $stmt = mysqli_prepare(
                 $dbc,
                 "INSERT INTO upload_file
-                    (student_id, usage_id, title, description, file_name, file_type)
-                 VALUES (?, ?, ?, ?, ?, ?)"
+                (student_id, usage_id, title, file_name, file_type)
+                VALUES (?, ?, ?, ?, ?)"
             );
 
             if (!$stmt) {
-                unlink($targetPath);
-                throw new RuntimeException('Query error: ' . mysqli_error($dbc));
+                die(mysqli_error($dbc));
             }
 
             mysqli_stmt_bind_param(
                 $stmt,
-                'iissss',
+                "iisss",
                 $studentId,
                 $usageId,
                 $title,
-                $description,
-                $file_name,
+                $storedName,
                 $fileType
             );
 
             if (mysqli_stmt_execute($stmt)) {
+
                 $success = 'Report successfully uploaded.';
+
             } else {
+
                 unlink($targetPath);
-                error_log(mysqli_stmt_error($stmt));
-                $errors[] = 'Report failed to be saved in the database.';
+
+                $errors[] = mysqli_stmt_error($stmt);
             }
 
             mysqli_stmt_close($stmt);
         }
     }
-} // End of the main Submit conditional.
+}
 ?>
 
 <h2>UPLOAD REPORT</h2>
 
 <?php foreach ($errors as $error): ?>
-    <p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+    <p style="color:red;">
+        <?= htmlspecialchars($error) ?>
+    </p>
 <?php endforeach; ?>
 
-<?php if ($success !== ''): ?>
-    <p><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></p>
+<?php if ($success): ?>
+    <p style="color:green;">
+        <?= htmlspecialchars($success) ?>
+    </p>
 <?php endif; ?>
 
 <form action="o_upload_report.php" method="post" enctype="multipart/form-data">
+
     <p>
         Usage:
         <select name="usage_id" required>
-            <option value="">search</option>
+            <option value="">Select Usage</option>
+
             <?php while ($row = mysqli_fetch_assoc($usageOptions)): ?>
-                <option value="<?= (int) $row['id'] ?>">
-                    <?= (int) $row['id'] ?> —
-                    <?= htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8') ?> —
-                    <?= htmlspecialchars($row['acronym'], ENT_QUOTES, 'UTF-8') ?>
+                <option value="<?= $row['id']; ?>">
+                    <?= $row['id']; ?> -
+                    <?= htmlspecialchars($row['full_name']); ?> -
+                    <?= htmlspecialchars($row['acronym']); ?>
                 </option>
             <?php endwhile; ?>
+
         </select>
     </p>
 
     <p>
         Title:
-        <input type="text" name="title" maxlength="100" required>
-    </p>
-
-    <p>
-        Description:
-        <textarea name="description" rows="5" required></textarea>
+        <input type="text" name="title" required>
     </p>
 
     <p>
@@ -154,4 +188,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </p>
 
     <button type="submit">Upload</button>
+
 </form>
