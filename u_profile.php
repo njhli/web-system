@@ -14,7 +14,7 @@ global $dbc;
 $selectedId = (int)($_SESSION['id'] ?? 0);
 $selectedUsername = null;
     $selectedStmt = mysqli_prepare(
-        $dbc, "SELECT * FROM users WHERE id = ?"
+        $dbc, "SELECT u.username, s.full_name FROM users u JOIN student s ON u.id = s.user_id WHERE u.id = ?"
     );
     mysqli_stmt_bind_param($selectedStmt, "i", $selectedId);
     mysqli_stmt_execute($selectedStmt);
@@ -34,16 +34,10 @@ if (isset($_POST['update'])) {
         $id = $_POST['id'];
     }
 
-    if (empty($_POST['first_name'])) {
-        $errors[] = 'You forgot to enter the first name.';
+    if (empty($_POST['full_name'])) {
+        $errors[] = 'You forgot to enter the full name.';
     } else {
-        $first_name = trim($_POST['first_name']);  
-    }
-
-    if (empty($_POST['last_name'])){
-        $errors[] = 'You forgot to enter the last name.';
-    } else {
-        $last_name = trim($_POST['last_name']);
+        $full_name = trim($_POST['full_name']);  
     }
 
     // Check for car name.
@@ -66,9 +60,9 @@ if (isset($_POST['update'])) {
     }
 
     if (empty($errors)) { // If everything's okay.
-            $update_stmt = mysqli_prepare($dbc, "UPDATE users SET username = ?, first_name = ?, last_name = ? WHERE id = ?");
+            $update_stmt = mysqli_prepare($dbc, "UPDATE users SET username = ?, full_name = ? WHERE id = ?");
 
-            mysqli_stmt_bind_param($update_stmt, "sssi", $username, $first_name, $last_name, $id);
+            mysqli_stmt_bind_param($update_stmt, "ssi", $username, $full_name, $id);
 
             if (mysqli_stmt_execute($update_stmt)){
                 mysqli_stmt_close($update_stmt);
@@ -127,21 +121,13 @@ if (isset($_POST['update'])) {
                 maxlength="50"
                 value="<?= htmlspecialchars($selectedUsername['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-            <label for="first_name">First Name</label>
+            <label for="full_name">Full Name</label>
             <input
                 type="text"
-                id="first_name"
-                name="first_name"
+                id="full_name"
+                name="full_name"
                 maxlength="50"
-                value="<?= htmlspecialchars($selectedUsername['first_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-
-            <label for="last_name">Last Name</label>
-            <input
-                type="text"
-                id="last_name"
-                name="last_name"
-                maxlength="50"
-                value="<?= htmlspecialchars($selectedUsername['last_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                value="<?= htmlspecialchars($selectedUsername['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
             <br><br>
             <input type="hidden" name="id" value="<?php echo $selectedId; ?>">

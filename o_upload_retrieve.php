@@ -6,10 +6,10 @@ require_once('db.php');
 $result = $dbc->query(
     "SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on, s.full_name, ai.acronym
      FROM upload_file uf
-     JOIN student s ON s.id = uf.student_id
-     JOIN instrument_usage iu ON uf.usage_id = iu.id
-     JOIN analytical_instrument ai ON iu.instrument_id = ai.id
-     ORDER BY uploaded_on DESC"
+     JOIN instrument_usage iu ON iu.id = uf.usage_id
+     JOIN student s ON s.id = iu.student_id
+     JOIN analytical_instrument ai ON ai.id = iu.instrument_id
+     ORDER BY uf.uploaded_on DESC"
 );
 ?>
 

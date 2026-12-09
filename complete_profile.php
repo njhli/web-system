@@ -71,22 +71,20 @@ while ($row = mysqli_fetch_assoc($departmentResult)) {
 }
 mysqli_free_result($departmentResult);
 
-$supervisors = [];
-$supervisorResult = mysqli_query(
+$academicStaff = [];
+$academicStaffResult = mysqli_query(
     $dbc,
-    "SELECT id, title, supervisor_name FROM supervisor ORDER BY supervisor_name"
+    "SELECT id, full_name FROM academic_staff ORDER BY full_name"
 );
-if ($supervisorResult === false) {
-    error_log("Profile supervisor query failed: " . mysqli_error($dbc));
+if ($academicStaffResult === false) {
+    error_log("Profile academic staff query failed: " . mysqli_error($dbc));
     http_response_code(500);
     exit("Unable to load profile options.");
 }
-while ($row = mysqli_fetch_assoc($supervisorResult)) {
-    $supervisors[(int)$row["id"]] = trim(
-        ($row["title"] ?? "") . " " . ($row["supervisor_name"] ?? "")
-    );
+while ($row = mysqli_fetch_assoc($academicStaffResult)) {
+    $academicStaff[(int)$row["id"]] = $row["full_name"];
 }
-mysqli_free_result($supervisorResult);
+mysqli_free_result($academicStaffResult);
 
 $instruments = [];
 $instrumentResult = mysqli_query(
@@ -114,9 +112,11 @@ if (!isset($_SESSION["profile_csrf_token"])) {
 
 $errors = [];
 $fullName = trim($_POST["full_name"] ?? "");
+$title = trim($_POST["title"] ?? "");
 $emailAddress = trim($_POST["email_address"] ?? "");
 $departmentId = filter_var($_POST["department_id"] ?? "", FILTER_VALIDATE_INT);
-$supervisorId = filter_var($_POST["supervisor_id"] ?? "", FILTER_VALIDATE_INT);
+$academicStaffId = filter_var($_POST["academic_staff_id"] ?? "", FILTER_VALIDATE_INT);
+
 $instrumentId = filter_var($_POST["instrument_id"] ?? "", FILTER_VALIDATE_INT);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -131,6 +131,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Please enter your full name (up to 100 characters).";
     }
 
+if ($roleName === "academic_staff" &&
+    !in_array($title, ["Ms", "Mr", "Dr", "Prof"], true)) {
+    $errors[] = "Please select a valid title.";
+}
+
     if ($roleName === "student" || $roleName === "academic_staff") {
         if ($emailAddress === "" || strlen($emailAddress) > 255 ||
             filter_var($emailAddress, FILTER_VALIDATE_EMAIL) === false) {
@@ -143,8 +148,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if ($roleName === "student" &&
-        ($supervisorId === false || !isset($supervisors[(int)$supervisorId]))) {
-        $errors[] = "Please select a valid supervisor.";
+        ($academicStaffId === false || !isset($academicStaff[(int)$academicStaffId]))) {
+        $errors[] = "Please select a valid academic staff member.";
     }
 
     if ($roleName === "operator" &&
@@ -160,13 +165,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $saveStmt = mysqli_prepare(
                 $dbc,
                 "INSERT INTO student
-                    (user_id, full_name, department_id, email_address, supervisor_id)
+                    (user_id, full_name, department_id, email_address, academic_staff_id)
                  VALUES (?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE
                     full_name = VALUES(full_name),
                     department_id = VALUES(department_id),
                     email_address = VALUES(email_address),
-                    supervisor_id = VALUES(supervisor_id)"
+                    academic_staff_id = VALUES(academic_staff_id)"
             );
             if ($saveStmt !== false) {
                 mysqli_stmt_bind_param(
@@ -176,7 +181,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $fullName,
                     $departmentId,
                     $emailAddress,
-                    $supervisorId
+                    $academicStaffId
                 );
                 $saveSucceeded = mysqli_stmt_execute($saveStmt);
                 if (!$saveSucceeded) {
@@ -189,9 +194,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } elseif ($roleName === "academic_staff") {
             $saveStmt = mysqli_prepare(
                 $dbc,
-                "INSERT INTO academic_staff (user_id, full_name, department_id, email_address)
-                 VALUES (?, ?, ?, ?)
+                "INSERT INTO academic_staff (user_id, title, full_name, department_id, email_address)
+                 VALUES (?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE
+                    title = VALUES(title),
                     full_name = VALUES(full_name),
                     department_id = VALUES(department_id),
                     email_address = VALUES(email_address)"
@@ -199,8 +205,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($saveStmt !== false) {
                 mysqli_stmt_bind_param(
                     $saveStmt,
-                    "isis",
+                    "isiss",
                     $userId,
+                    $title,
                     $fullName,
                     $departmentId,
                     $emailAddress
@@ -360,6 +367,17 @@ function profileHtml($value)
             <input id="full_name" name="full_name" type="text" maxlength="100"
                    value="<?php echo profileHtml($fullName); ?>" required>
 
+            <?php if ($roleName === "academic_staff"): ?>
+                <label for="title">Title</label>
+                <select id="title" name="title" required>
+                    <option value="">Select role</option>
+				    <option value="Ms">Ms</option>
+                    <option value="Mr">Mr</option>
+				    <option value="Dr">Dr</option>
+				    <option value="Prof">Prof</option>
+			    </select>
+            <?php endif; ?>
+
             <?php if ($roleName === "student" || $roleName === "academic_staff"): ?>
                 <label for="department_id">Department</label>
                 <select id="department_id" name="department_id" required>
@@ -378,13 +396,13 @@ function profileHtml($value)
             <?php endif; ?>
 
             <?php if ($roleName === "student"): ?>
-                <label for="supervisor_id">Supervisor</label>
-                <select id="supervisor_id" name="supervisor_id" required>
+                <label for="academic_staff_id">Supervisor</label>
+                <select id="academic_staff_id" name="academic_staff_id" required>
                     <option value="">Select supervisor</option>
-                    <?php foreach ($supervisors as $id => $supervisorName): ?>
+                    <?php foreach ($academicStaff as $id => $academicStaffName): ?>
                         <option value="<?php echo (int)$id; ?>"
-                            <?php echo (string)$supervisorId === (string)$id ? "selected" : ""; ?>>
-                            <?php echo profileHtml($supervisorName); ?>
+                            <?php echo (string)$academicStaffId === (string)$id ? "selected" : ""; ?>>
+                            <?php echo profileHtml($academicStaffName); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>

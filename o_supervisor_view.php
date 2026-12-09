@@ -16,17 +16,26 @@ $like = '%' . $search . '%';
 $query = "SELECT
             s.id,
             s.title AS supervisor_title,
-            s.Supervisor_Name AS supervisor_name,
+            s.supervisor_name,
             s.department_id,
-            d.department AS department_name
+            d.department_name
         FROM supervisor AS s
         LEFT JOIN department AS d
             ON d.id = s.department_id
-        WHERE (?= '' OR s.title LIKE ? OR s.Supervisor_Name LIKE ? OR d.department LIKE ?)
+        WHERE (?= '' OR s.title LIKE ? OR s.supervisor_name LIKE ? OR d.department_name LIKE ?)
         ORDER BY s.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
+if ($stmt === false) {
+    error_log('Supervisor list query preparation failed: ' . mysqli_error($dbc));
+    http_response_code(500);
+    exit('Unable to load supervisor records.');
+}
 mysqli_stmt_bind_param($stmt, "ssss", $search, $like, $like, $like);
-mysqli_stmt_execute($stmt);
+if (!mysqli_stmt_execute($stmt)) {
+    error_log('Supervisor list query execution failed: ' . mysqli_stmt_error($stmt));
+    http_response_code(500);
+    exit('Unable to load supervisor records.');
+}
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
 ?>

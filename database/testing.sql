@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 08, 2026 at 02:21 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.0.30
+-- Generation Time: Dec 09, 2026 at 04:28 AM
+-- Server version: 10.11.16-MariaDB
+-- PHP Version: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -198,7 +198,7 @@ CREATE TABLE `student` (
   `department_id` int(11) NOT NULL,
   `email_address` varchar(255) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `supervisor_id` int(11) DEFAULT NULL
+  `academic_staff_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -324,7 +324,7 @@ ALTER TABLE `student`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `user_id` (`user_id`),
   ADD KEY `department_id` (`department_id`),
-  ADD KEY `supervisor_id` (`supervisor_id`);
+  ADD KEY `academic_staff_id` (`academic_staff_id`);
 
 --
 -- Indexes for table `supervisor`
@@ -461,7 +461,7 @@ ALTER TABLE `operator_instrument`
 ALTER TABLE `student`
   ADD CONSTRAINT `student_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `student_ibfk_2` FOREIGN KEY (`department_id`) REFERENCES `department` (`id`),
-  ADD CONSTRAINT `student_ibfk_3` FOREIGN KEY (`supervisor_id`) REFERENCES `supervisor` (`id`);
+  ADD CONSTRAINT `student_ibfk_3` FOREIGN KEY (`academic_staff_id`) REFERENCES `academic_staff` (`id`);
 
 --
 -- Constraints for table `supervisor`

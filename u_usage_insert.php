@@ -10,10 +10,33 @@ require_once ('db.php'); // Connect to the db.
 include "./includes/header_user.html";
 global $dbc;
 
-$studentOptions = mysqli_query(
+$userId = (int)($_SESSION["id"] ?? 0);
+$studentStmt = mysqli_prepare(
     $dbc,
-    "SELECT id, full_name FROM student ORDER BY full_name"
+    "SELECT id, full_name FROM student WHERE user_id = ? LIMIT 1"
 );
+if ($studentStmt === false) {
+    error_log("profile query preparation failed: " . mysqli_error($dbc));
+    http_response_code(500);
+    exit("Unable to load your profile.");
+}
+
+mysqli_stmt_bind_param($studentStmt, "i", $userId);
+if (!mysqli_stmt_execute($studentStmt)) {
+    error_log("profile query execution failed: " . mysqli_stmt_error($studentStmt));
+    mysqli_stmt_close($studentStmt);
+    http_response_code(500);
+    exit("Unable to load your profile.");
+}
+
+$selectedName = mysqli_fetch_assoc(mysqli_stmt_get_result($studentStmt));
+mysqli_stmt_close($studentStmt);
+if (!$selectedName) {
+    http_response_code(403);
+    exit("Student profile not found.");
+}
+$studentId = (int)$selectedName["id"];
+
 $instrumentOptions = mysqli_query(
     $dbc,
     "SELECT id, acronym FROM analytical_instrument ORDER BY acronym"
@@ -27,13 +50,6 @@ $end_time = trim($_POST['end_time'] ?? '');
 if (isset($_POST['submit'])) {
 
     $errors = array(); // Initialize error array.
-    
-    // Check for car name.
-    if (empty($_POST['student_id'])) {
-        $errors[] = 'You forgot to enter name.';
-    } else {
-        $student_id = (int)($_POST['student_id'] ?? 0);
-    }
 
    // check for car manufacturer 
     if (!is_array($instrument_ids) || count($instrument_ids) === 0) {
@@ -95,7 +111,7 @@ if (isset($_POST['submit'])) {
 
         mysqli_stmt_bind_param($insertRate,
         "iisssdd",
-        $student_id,
+        $studentId,
         $instrument_id,
         $usage_date,
         $start_time,
@@ -123,7 +139,7 @@ if (isset($_POST['submit'])) {
                 exit();
             } else { // If it did not run OK.
                 echo '<h1 id="mainhead">System Error</h1>
-                <p class="error">The student could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
+                <p class="error">The request could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
                 echo '<p>' . mysqli_error($dbc)  . '<br /><br />Query: ' . $insertError . '</p>'; // Debugging message.
                 exit();
             }
@@ -160,15 +176,8 @@ if (isset($_POST['submit'])) {
 <h1>INSERT USAGE</h1>
 <form action="u_usage_insert.php" method="post">
 <link rel="stylesheet" href="includes/layout.css">
-    <p>Full Name: </p>
-        <select is="student_id" name="student_id">
-            <option value="">Select a student</option>
-            <?php while ($row = mysqli_fetch_assoc($studentOptions)): ?>
-                <option value="<?= (int)$row['id'] ?>" <?= (isset($_POST['student_id']) && $_POST['student_id'] == $row['id']) ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($row['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                </option>
-            <?php endwhile; ?>
-        </select>
+    <p>Full Name:</p>
+    <input type="text" id="student_name" value="<?= htmlspecialchars($selectedName['full_name'], ENT_QUOTES, 'UTF-8') ?>" readonly>
 
     <p>Instrument:</p>
         <?php while ($row = mysqli_fetch_assoc($instrumentOptions)): ?>

@@ -1,0 +1,65 @@
+<?php
+$page_title = 'UPLOADED REPORT';
+include ('./includes/header_staff.html');
+require_once('db.php');
+
+$result = $dbc->query(
+    "SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on, s.full_name, ai.acronym
+     FROM upload_file uf
+     JOIN instrument_usage iu ON iu.id = uf.usage_id
+     JOIN student s ON s.id = iu.student_id
+     JOIN analytical_instrument ai ON ai.id = iu.instrument_id
+     ORDER BY uf.uploaded_on DESC"
+);
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="includes/layout.css">
+<title><?= htmlspecialchars($page_title) ?></title>
+</head>
+<body>
+<div class="container">
+    <h2>All Reports</h2>
+    <div id="noticeList">
+        <?php if ($result && $result->num_rows > 0): ?>
+            <table align="center" cellspacing="0" cellpadding="5">
+                <tr>
+                    <th align="left">Student Name</th>
+                    <th align="left">Instrument</th>
+                    <th align="left">Title</th>
+                    <th align="left">File Name</th>
+                    <th align="left">Actions</th>
+                </tr>
+                <?php while ($row = $result->fetch_assoc()): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($row['full_name']) ?></td>
+                        <td><?= htmlspecialchars($row['acronym']) ?></td>
+                        <td><?= htmlspecialchars($row['title']) ?></td>
+                        <td><?= htmlspecialchars($row['file_name']) ?></td>
+                        <td>
+                            <?php $downloadUrl = 'uploads/reports/' . rawurlencode($row['file_name']); ?>
+                            <a href="<?= htmlspecialchars($downloadUrl) ?>" target="_blank">
+                                Download File
+                            </a>
+                        </td>
+                    </tr>
+                <?php endwhile; ?>
+            </table>
+        <?php else: ?>
+            <p class="error">There are currently no reports available.</p>
+        <?php endif; ?>
+    </div>
+</div>
+</body>
+</html>
+
+<?php
+if ($result) {
+    $result->free();
+}
+$dbc->close();
+?>
