@@ -53,9 +53,9 @@ try {
 
     $sql = "
     SELECT
-        sp.id AS supervisor_id,
-        sp.title AS supervisor_title,
-        sp.Supervisor_Name AS supervisor_name,
+        asf.id AS staff_id,
+        asf.title AS staff_title,
+        asf.full_name AS staff_name,
         ai.id AS instrument_id,
         ai.instrument_name AS instrument_name,
         ai.acronym AS acronym,
@@ -70,11 +70,11 @@ try {
         COALESCE(SUM(iu.charges), 0) AS total_charges
     FROM instrument_usage AS iu
     JOIN student AS s ON s.id = iu.student_id
-    JOIN supervisor AS sp ON sp.id = s.supervisor_id
+    JOIN academic_staff AS asf ON asf.id = s.academic_staff_id
     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
     WHERE iu.usage_date >= ? AND iu.usage_date < ?
-    GROUP BY sp.id, sp.title, sp.Supervisor_Name, ai.id, ai.instrument_name, ai.acronym
-    ORDER BY sp.Supervisor_Name, ai.instrument_name, ai.acronym";
+    GROUP BY asf.id, asf.title, asf.full_name, ai.id, ai.instrument_name, ai.acronym
+    ORDER BY asf.full_name, ai.instrument_name, ai.acronym";
 
     $stmt = $dbc->prepare($sql);
     if ($stmt === false) {
@@ -95,12 +95,12 @@ $supervisors = [];
 $overallCharges = 0.0;
 
 while ($row = $result->fetch_assoc()) {
-    $supervisorId = (string) $row['supervisor_id'];
+    $supervisorId = (string) $row['staff_id'];
     $charges = (float) $row['total_charges'];
 
     if (!isset($supervisors[$supervisorId])) {
         $supervisors[$supervisorId] = [
-            'name' => $row['supervisor_title'] . ' ' . $row['supervisor_name'],
+            'name' => $row['staff_title'] . ' ' . $row['staff_name'],
             'rows' => [],
             'total_charges' => 0.0,
         ];

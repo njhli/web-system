@@ -13,37 +13,32 @@ global $dbc;
 
 $search = trim($_GET ['search']??'');
 $like = '%' . $search . '%';
-$query = 
-"SELECT
-        instrument_usage.id,
-        instrument_usage.student_id,
-        student.full_name AS student_name,
-        student.email_address AS student_email,
-
-        instrument_usage.instrument_id,
-        analytical_instrument.acronym AS instrument_acronym,
-        analytical_instrument.instrument_name,
-
-        instrument_usage.usage_date,
-        instrument_usage.start_time,
-        instrument_usage.end_time,
-        analytical_instrument.rate AS rate,
-        instrument_usage.charges,
-        instrument_usage.created_at
-
-    FROM instrument_usage
-
-    INNER JOIN student
-        ON student.id = instrument_usage.student_id
-
-    INNER JOIN analytical_instrument
-        ON analytical_instrument.id = instrument_usage.instrument_id
-    WHERE (?='' OR student.full_name LIKE ? OR analytical_instrument.instrument_name LIKE ? OR analytical_instrument.acronym LIKE ?)
-    ORDER BY
-        instrument_usage.usage_date DESC,
-        instrument_usage.start_time DESC,
-        instrument_usage.id DESC
-";
+$query = "
+SELECT
+    iu.id,
+    COALESCE(s.full_name, staff.full_name, u.username) AS person_name,
+    CASE r.role_name
+        WHEN 'student' THEN 'Student'
+        WHEN 'academic_staff' THEN 'Staff'
+        ELSE r.role_name
+    END AS user_role,
+    ai.acronym AS instrument_acronym,
+    ai.instrument_name,
+    iu.usage_date,
+    iu.start_time,
+    iu.end_time,
+    ai.rate AS rate,
+    iu.charges,
+    iu.created_at
+FROM instrument_usage AS iu
+JOIN users AS u ON u.id = iu.user_id
+JOIN roles AS r ON r.id = u.role_id
+LEFT JOIN student AS s ON s.user_id = u.id
+LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
+JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
+WHERE (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
+       OR ai.instrument_name LIKE ? OR ai.acronym LIKE ?)
+ORDER BY iu.usage_date DESC, iu.start_time DESC, iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
 mysqli_stmt_bind_param($stmt, "ssss", $search, $like, $like, $like);
 mysqli_stmt_execute($stmt);
@@ -63,7 +58,8 @@ if ($num>0){
   echo "<p>There are currently $num analytical instrument.</p>\n";
   echo '<table class="data-table" align="center" cellspacing="0" cellpadding="6">
       <tr>
-        <td align="left"><b>Student Name</b></td>
+        <td align="left"><b>Name</b></td>
+        <td align="left"><b>User</b></td>
         <td align="left"><b>Acronym</b></td>
         <td align="left"><b>Instrument Name</b></td>
         <td align="left"><b>Usage Date</b></td>
@@ -77,7 +73,8 @@ if ($num>0){
 
     while ($row = @mysqli_fetch_array($result, MYSQLI_ASSOC)){
       echo '<tr>
-        <td align="left">' . htmlspecialchars($row['student_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['person_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['user_role'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['instrument_acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['instrument_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['usage_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
@@ -86,7 +83,7 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['charges'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
-            <form action="usage_update.php" method="get">
+            <form action="o_usage_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
             <button type="button" class="update-usage" data-id="' . (int)$row['id'] . '">Edit</button> </form></br>
             <button type="button" class="delete-usage" data-id="' . (int)$row['id'] . '">DELETE</button>
@@ -103,7 +100,7 @@ if ($num>0){
 <!--add-->
 <dialog id="insert">
   <button type="button" id="cancel">Close</button>
-    <iframe src="usage_insert.php" title="Add usage" width="700" height="600"></iframe>
+    <iframe src="o_usage_insert.php" title="Add usage" width="700" height="600"></iframe>
 
 </dialog>
 <script>
@@ -152,7 +149,7 @@ const updateDialog = document.getElementById('update');
 document.querySelectorAll('.update-usage').forEach((button) => {
     button.addEventListener('click', () => {
         document.getElementById('update-frame').src=
-        'usage_update.php?id=' + encodeURIComponent(button.dataset.id);
+        'o_usage_update.php?id=' + encodeURIComponent(button.dataset.id);
         updateDialog.showModal();
     });
 });
@@ -164,7 +161,7 @@ document.getElementById('cancel-update').addEventListener('click', () => {
 
 <!--delete-->
 <dialog id="delete-confirmation">
-    <form action="usage_delete.php" method="post">
+    <form action="o_usage_delete.php" method="post">
         <h2>Delete Student</h2>
         <p>Are you sure you want to delete this?</p>
         <input type="hidden" name="id" id="delete-id">

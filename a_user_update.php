@@ -38,18 +38,6 @@ if (isset($_POST['update'])) {
         $id = $_POST['id'];
     }
 
-    if (empty($_POST['first_name'])) {
-        $errors[] = 'You forgot to enter the first name.';
-    } else {
-        $first_name = trim($_POST['first_name']);  
-    }
-
-    if (empty($_POST['last_name'])){
-        $errors[] = 'You forgot to enter the last name.';
-    } else {
-        $last_name = trim($_POST['last_name']);
-    }
-
     // Check for car name.
     if (empty(trim($_POST['username']))) {
         $errors[] = 'You forgot to enter the username.';
@@ -57,11 +45,22 @@ if (isset($_POST['update'])) {
         $username = trim($_POST['username']);
     }
 
+    $password = $_POST['password'] ?? '';
+    if ($password === ""){
+        $errors[] = "Please enter a password.";
+    } elseif (strlen($password) < 5){
+        $errors[] = "Password must be at least 5 characters long.";
+    }
+
+    $confirm_password = $_POST["confirm_password"] ?? "";
+    if ($confirm_password !== $password){
+        $errors[] = "Passwords do not match.";
+    }
    // check for car manufacturer 
    if (empty($_POST['role'])) {
             $errors[] = 'You forgot to select a role.';
         } else {
-            $role = $_POST['role'];
+            $role_id = (int)$_POST['role'];
         } 
     
     if (empty($errors)) { // If everything's okay.
@@ -77,15 +76,19 @@ if (isset($_POST['update'])) {
     }
 
     if (empty($errors)) { // If everything's okay.
-            $update_stmt = mysqli_prepare($dbc, "UPDATE users SET username = ?, first_name = ?, last_name = ?, role = ? WHERE id = ?");
+        $password_hash = password_hash($password, PASSWORD_DEFAULT);
+        mysqli_begin_transaction($dbc);
+            $update_stmt = mysqli_prepare($dbc, "UPDATE users SET username = ?, password_hash = ?, role_id = ? WHERE id = ?");
 
-            mysqli_stmt_bind_param($update_stmt, "ssssi", $username, $first_name, $last_name, $role, $id);
+            mysqli_stmt_bind_param($update_stmt, "ssii", $username, $password_hash, $role_id, $id);
 
             if (mysqli_stmt_execute($update_stmt)){
+                mysqli_commit($dbc);
                 mysqli_stmt_close($update_stmt);
                 echo '<h1>Updated successfully!</h1>';
                 exit();
             } else {
+                mysqli_rollback($dbc);
                 echo '<h1>Error!</h1>
                 <p class="error">Could not update the details due to a system error. Please try again.</p>';
                 exit();
@@ -138,30 +141,23 @@ if (isset($_POST['update'])) {
                 maxlength="50"
                 value="<?= htmlspecialchars($selectedUsername['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-            <label for="first_name">First Name</label>
-            <input
-                type="text"
-                id="first_name"
-                name="first_name"
-                maxlength="50"
-                value="<?= htmlspecialchars($selectedUsername['first_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-
-            <label for="last_name">Last Name</label>
-            <input
-                type="text"
-                id="last_name"
-                name="last_name"
-                maxlength="50"
-                value="<?= htmlspecialchars($selectedUsername['last_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+            <label for="password">Password (at least 5 characters)</label>
+            <input id="password" type="password" name="password" minlength="5" required>
+            <label for="confirm_password">Confirm Password</label>
+            <input id="confirm_password" type="password" name="confirm_password" minlength="5" required>
 
             <label for="role">Role</label>
-            <select id="role" name="role" required>
-                <?php foreach (['admin', 'operator', 'user'] as $role): ?>
-            <option value="<?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>"
-            <?= ($selectedUsername['role'] ?? '') === $role ? 'selected' : '' ?>>
-            <?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>
+            <select name="role" class="select" required>
+                <option value="">Select role</option>
+                <?php
+                $roles_result = mysqli_query($dbc, "SELECT id, role_name FROM roles ORDER BY role_name");
+                while ($role = mysqli_fetch_assoc($roles_result)):
+                ?>
+            <option value="<?= htmlspecialchars($role['id'], ENT_QUOTES, 'UTF-8') ?>"
+            <?= (int)($selectedUsername['role_id'] ?? 0) === (int)$role['id'] ? 'selected' : '' ?>>
+            <?= htmlspecialchars($role['role_name'], ENT_QUOTES, 'UTF-8') ?>
             </option>
-            <?php endforeach; ?>
+            <?php endwhile; ?>
 			</select>
 
             <br><br>

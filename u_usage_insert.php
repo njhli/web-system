@@ -76,6 +76,12 @@ if (isset($_POST['submit'])) {
         $end_time = ($_POST['end_time'] ?? 0);
     }
     
+    if (!empty($start_time) && !empty($end_time)) {
+    if (strtotime($end_time) <= strtotime($start_time)) {
+        $errors[] = 'End time must be later than start time.';
+        }
+    }
+    
     if (empty($errors)) { // If everything's okay.
 
 
@@ -85,7 +91,7 @@ if (isset($_POST['submit'])) {
 
     $insertRate = mysqli_prepare($dbc,
         "INSERT INTO instrument_usage (
-        student_id,
+        user_id,
         instrument_id,
         usage_date,
         start_time,
@@ -111,7 +117,7 @@ if (isset($_POST['submit'])) {
 
         mysqli_stmt_bind_param($insertRate,
         "iisssdd",
-        $studentId,
+        $userId,
         $instrument_id,
         $usage_date,
         $start_time,

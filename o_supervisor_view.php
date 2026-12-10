@@ -15,14 +15,14 @@ $search = trim($_GET ['search']??'');
 $like = '%' . $search . '%';
 $query = "SELECT
             s.id,
-            s.title AS supervisor_title,
-            s.supervisor_name,
+            s.title AS staff_title,
+            s.full_name,
             s.department_id,
             d.department_name
-        FROM supervisor AS s
+        FROM academic_staff AS s
         LEFT JOIN department AS d
             ON d.id = s.department_id
-        WHERE (?= '' OR s.title LIKE ? OR s.supervisor_name LIKE ? OR d.department_name LIKE ?)
+        WHERE (?= '' OR s.title LIKE ? OR s.full_name LIKE ? OR d.department_name LIKE ?)
         ORDER BY s.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
 if ($stmt === false) {
@@ -60,7 +60,7 @@ if ($num>0){
 
     while ($row = @mysqli_fetch_array($result, MYSQLI_ASSOC)){
       echo '<tr>
-        <td align="left">' . htmlspecialchars(trim(($row['supervisor_title']??'').' '.($row['supervisor_name'] ?? '')), ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars(trim(($row['staff_title']??'').' '.($row['full_name'] ?? '')), ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['department_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
             <form action="supervisor_update.php" method="get">

@@ -8,10 +8,13 @@ global $dbc;
 
 // Dropdown Usage
 $usageOptions = mysqli_query(
-    $dbc, "SELECT iu.id, s.full_name, i.acronym FROM instrument_usage iu
-    JOIN student s ON s.id = iu.student_id
-    JOIN analytical_instrument i ON i.id = iu.instrument_id
-    ORDER BY iu.id ASC"
+$dbc, "SELECT iu.id, 
+COALECE(s.full_name, staff.full_name, u.username) AS person_name,
+ai.acronym AS instrument_acronym
+FROM instrument_usage AS iu
+JOIN users AS u ON u.id = iu.user_id
+JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
+ORDER BY iu.id ASC"
 );
 
 if (!$usageOptions) {
@@ -49,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $stmtUsage = mysqli_prepare(
             $dbc,
-            "SELECT student_id
+            "SELECT user_id
              FROM instrument_usage
              WHERE id = ?"
         );
@@ -65,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$usageData) {
             $errors[] = 'Usage record not found.';
         } else {
-            $studentId = $usageData['student_id'];
+            $userId = $usageData['user_id'];
         }
     }
 
@@ -110,8 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = mysqli_prepare(
                 $dbc,
                 "INSERT INTO upload_file
-                (student_id, usage_id, title, file_name, file_type)
-                VALUES (?, ?, ?, ?, ?)"
+                (usage_id, title, file_name, file_type)
+                VALUES (?, ?, ?, ?)"
             );
 
             if (!$stmt) {
@@ -120,8 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_stmt_bind_param(
                 $stmt,
-                "iisss",
-                $studentId,
+                "isss",
                 $usageId,
                 $title,
                 $storedName,

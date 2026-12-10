@@ -53,7 +53,7 @@ try {
     $sql = "
     SELECT
         d.id AS department_id,
-        d.department,
+        d.department_name AS department,
         ai.id AS instrument_id,
         ai.acronym,
         COUNT(DISTINCT iu.student_id) AS total_students,
@@ -71,8 +71,8 @@ try {
     JOIN department AS d ON d.id = s.department_id
     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
     WHERE iu.usage_date >= ? AND iu.usage_date < ?
-    GROUP BY d.id, d.department, ai.id, ai.acronym
-    ORDER BY d.department, ai.acronym";
+    GROUP BY d.id, d.department_name, ai.id, ai.acronym
+    ORDER BY d.department_name, ai.acronym";
 
     $stmt = $dbc->prepare($sql);
     if ($stmt === false) {

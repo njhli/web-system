@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 09, 2026 at 04:28 AM
+-- Generation Time: Dec 10, 2026 at 07:51 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -30,6 +30,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `academic_staff` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
+  `title` varchar(100) NOT NULL,
   `full_name` varchar(100) NOT NULL,
   `department_id` int(11) NOT NULL,
   `email_address` varchar(255) DEFAULT NULL
@@ -39,8 +40,10 @@ CREATE TABLE `academic_staff` (
 -- Dumping data for table `academic_staff`
 --
 
-INSERT INTO `academic_staff` (`id`, `user_id`, `full_name`, `department_id`, `email_address`) VALUES
-(1, 5, 'academic staff', 6, 'acs@test.com');
+INSERT INTO `academic_staff` (`id`, `user_id`, `title`, `full_name`, `department_id`, `email_address`) VALUES
+(1, 5, '', 'academic staff', 6, 'acs@test.com'),
+(2, 6, 'Ms', 'aca staff', 14, 'staff2@test.my'),
+(3, 8, 'Ms', 'testing', 13, 'qq@aa.my');
 
 -- --------------------------------------------------------
 
@@ -76,7 +79,8 @@ INSERT INTO `analytical_instrument` (`id`, `acronym`, `instrument_name`, `model`
 (13, 'GCMS', 'Gas chromatography–mass spectrometry', 'Clarus 680', 'Perkin Elmer', '', NULL, 30.00, '2026-11-10 19:27:32'),
 (14, 'HPLC', 'High Performance Liquid Chromatography', 'Infinity 2600', 'Agilent', '', NULL, 20.00, '2026-11-10 19:28:04'),
 (15, 'DMA', 'Dynamic Mechanical Analyzer', 'DMA8000', 'Perkin Elmer', '', NULL, 20.00, '2026-11-10 19:29:05'),
-(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-10 19:29:46');
+(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-10 19:29:46'),
+(17, 'testg', 'test', 'test', 'test', NULL, NULL, 1212.00, '2026-12-10 03:20:19');
 
 -- --------------------------------------------------------
 
@@ -117,7 +121,7 @@ INSERT INTO `department` (`id`, `department_name`) VALUES
 
 CREATE TABLE `instrument_usage` (
   `id` int(11) NOT NULL,
-  `student_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
   `instrument_id` int(11) NOT NULL,
   `usage_date` date NOT NULL,
   `start_time` time NOT NULL,
@@ -126,6 +130,19 @@ CREATE TABLE `instrument_usage` (
   `charges` decimal(10,2) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `instrument_usage`
+--
+
+INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `duration`, `charges`, `created_at`) VALUES
+(2, 1, 4, '2026-12-08', '09:00:00', '17:00:00', 8.00, 200.00, '2026-12-09 09:24:42'),
+(3, 1, 14, '2026-12-08', '10:00:00', '17:00:00', 7.00, 140.00, '2026-12-09 09:24:42'),
+(4, 2, 6, '2026-12-10', '08:00:00', '20:00:00', 12.00, 600.00, '2026-12-10 04:00:15'),
+(5, 2, 14, '2026-12-10', '08:00:00', '20:00:00', 12.00, 240.00, '2026-12-10 04:00:15'),
+(6, 2, 17, '2026-12-10', '08:00:00', '20:00:00', 12.00, 14544.00, '2026-12-10 04:00:15'),
+(8, 5, 6, '2026-12-10', '08:00:00', '18:00:00', 10.00, 500.00, '2026-12-10 06:45:43'),
+(9, 5, 7, '2026-12-10', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-10 06:45:43');
 
 -- --------------------------------------------------------
 
@@ -152,6 +169,13 @@ CREATE TABLE `operator` (
   `full_name` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `operator`
+--
+
+INSERT INTO `operator` (`id`, `user_id`, `full_name`) VALUES
+(1, 3, 'wida');
+
 -- --------------------------------------------------------
 
 --
@@ -162,6 +186,13 @@ CREATE TABLE `operator_instrument` (
   `operator_id` int(11) NOT NULL,
   `instrument_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `operator_instrument`
+--
+
+INSERT INTO `operator_instrument` (`operator_id`, `instrument_id`) VALUES
+(1, 5);
 
 -- --------------------------------------------------------
 
@@ -201,6 +232,14 @@ CREATE TABLE `student` (
   `academic_staff_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `student`
+--
+
+INSERT INTO `student` (`id`, `user_id`, `full_name`, `department_id`, `email_address`, `created_at`, `academic_staff_id`) VALUES
+(1, 4, 'hana', 14, 'hana@test.my', '2026-12-09 03:40:53', 1),
+(2, 7, 'fikriah', 14, 'fikriah@test.my', '2026-12-09 09:02:39', 2);
+
 -- --------------------------------------------------------
 
 --
@@ -230,6 +269,18 @@ CREATE TABLE `upload_file` (
   `uploaded_on` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `upload_file`
+--
+
+INSERT INTO `upload_file` (`id`, `usage_id`, `title`, `description`, `file_name`, `file_type`, `uploaded_on`) VALUES
+(1, 2, 'popopo', NULL, 'dff71b34b3522d5fb724eb84afbc1a5b.pdf', 'application/octet-stream', '2026-12-10 03:47:24'),
+(2, 3, 'lll', NULL, '46077b9116cafab8ea3012ca379cf1a4.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '2026-12-10 03:49:13'),
+(3, 2, 'kkkk', NULL, '8c3ba8bf4bd6923aea8406016c65cfad.pdf', 'application/octet-stream', '2026-12-10 03:49:41'),
+(4, 2, 'lklklk', NULL, '66e44a868837c7edad8cee59770c51c7.pdf', 'application/octet-stream', '2026-12-10 03:52:48'),
+(5, 3, 'asdf', NULL, 'd52ce2255885212839499beb67bc9d78.pdf', 'application/octet-stream', '2026-12-10 03:53:29'),
+(6, 2, 'mnn', NULL, 'cb5b9bb5536b77abdccad6f5f54cc4af.pdf', 'application/octet-stream', '2026-12-10 03:54:21');
+
 -- --------------------------------------------------------
 
 --
@@ -253,9 +304,12 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `username`, `password_hash`, `role_id`, `is_active`, `profile_completed`, `created_at`) VALUES
 (1, 'najihah', '$2y$10$lc93x0GrzHXwfzeWqaZNqujwTXeXJQwkMKKV8yJnazZy6HqPfWojC', 1, 1, 0, '2026-12-08 11:45:03'),
 (2, 'manager', '$2y$10$0SBYQy72hR2eizi7dC9joe5FkAEcHpxl3egc8gVHOHuB0XZUJ4GVO', 2, 1, 0, '2026-12-08 12:00:56'),
-(3, 'operator', '$2y$10$kA6tfCXFqr85VD4BsJy3C.03LpVmN.6RIzy4L4EPVQa1jc.AiQ122', 3, 1, 0, '2026-12-08 12:01:25'),
-(4, 'student', '$2y$10$dxkgzcnhLUWCT.9bHBldde3YAwe9vV/B1aaSXr3ru6kqCgsTbkedu', 4, 1, 0, '2026-12-08 12:01:42'),
-(5, 'staff', '$2y$10$jJ.qKCCFJ4FTpWTQWsTdk..IGXEVjXo3IvbYqPwPZr3rNaIQUogKO', 5, 1, 1, '2026-12-08 12:01:55');
+(3, 'operator', '$2y$10$kA6tfCXFqr85VD4BsJy3C.03LpVmN.6RIzy4L4EPVQa1jc.AiQ122', 3, 1, 1, '2026-12-08 12:01:25'),
+(4, 'student', '$2y$10$dxkgzcnhLUWCT.9bHBldde3YAwe9vV/B1aaSXr3ru6kqCgsTbkedu', 4, 1, 1, '2026-12-08 12:01:42'),
+(5, 'staff', '$2y$10$jJ.qKCCFJ4FTpWTQWsTdk..IGXEVjXo3IvbYqPwPZr3rNaIQUogKO', 5, 1, 1, '2026-12-08 12:01:55'),
+(6, 'staff2', '$2y$12$YF3rm9bwvXeabAqKhaxua.KcEyfs/DafY96vZMC1kdhCxKwQ/fz/q', 5, 1, 1, '2026-12-09 04:09:32'),
+(7, 'student2', '$2y$12$W78REh430t4XjOz/YA8khuJ6M4OwLsWg.8SzU9S76Py7DCDIuwtOO', 4, 1, 1, '2026-12-09 09:01:46'),
+(8, 'test2', '$2y$12$3ZlNTarXHg7h9BsjzIjn0OpL5FrwphzeGQcQGoiVtIOhNqsgmjLNe', 5, 1, 1, '2026-12-10 02:50:09');
 
 --
 -- Indexes for dumped tables
@@ -286,7 +340,7 @@ ALTER TABLE `department`
 --
 ALTER TABLE `instrument_usage`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `student_id` (`student_id`),
+  ADD KEY `user_id` (`user_id`),
   ADD KEY `instrument_id` (`instrument_id`);
 
 --
@@ -356,13 +410,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `academic_staff`
 --
 ALTER TABLE `academic_staff`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `analytical_instrument`
 --
 ALTER TABLE `analytical_instrument`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `department`
@@ -374,7 +428,7 @@ ALTER TABLE `department`
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `manager`
@@ -386,7 +440,7 @@ ALTER TABLE `manager`
 -- AUTO_INCREMENT for table `operator`
 --
 ALTER TABLE `operator`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -398,7 +452,7 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT for table `student`
 --
 ALTER TABLE `student`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `supervisor`
@@ -410,13 +464,13 @@ ALTER TABLE `supervisor`
 -- AUTO_INCREMENT for table `upload_file`
 --
 ALTER TABLE `upload_file`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- Constraints for dumped tables
@@ -433,7 +487,7 @@ ALTER TABLE `academic_staff`
 -- Constraints for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  ADD CONSTRAINT `instrument_usage_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `student` (`id`),
+  ADD CONSTRAINT `instrument_usage_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `instrument_usage_ibfk_2` FOREIGN KEY (`instrument_id`) REFERENCES `analytical_instrument` (`id`);
 
 --
