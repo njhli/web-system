@@ -1,7 +1,7 @@
 <?php 
 
 $page_title = 'DELETE Instrument';
-include ('./includes/header_admin.html');
+include ('./includes/header_operator.html');
 
 require_once ('db.php'); // Connect to the db.
 global $dbc;
@@ -32,7 +32,7 @@ if (isset($_POST['delete'])) {
         }
     }
 
-    echo '<p><a href="instrument_view.php">Back to instruments</a></p>';
+    echo '<p><a href="o_instrument_view.php">Back to instruments</a></p>';
 } else {
     echo '<h1>Error!</h1><p class="error">Invalid delete request.</p>';
 }

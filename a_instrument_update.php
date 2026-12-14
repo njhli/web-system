@@ -123,7 +123,7 @@ $result = @mysqli_query($dbc, $listQuery); // Run the query
 if ($selectedInstrument): 
 ?>
   <h1>Update Instrument Details</h1>
-  <form action="instrument_update.php" method="post">
+  <form action="a_instrument_update.php" method="post">
     <input type="hidden" name="id" value="<?= (int)$selectedId ?>">
 
     <p>Acronym:<input type="text" name="acronym" value="<?= htmlspecialchars($selectedInstrument['acronym'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></p>

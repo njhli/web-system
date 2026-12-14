@@ -38,7 +38,7 @@ LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
        OR ai.instrument_name LIKE ? OR ai.acronym LIKE ?)
-ORDER BY iu.usage_date DESC, iu.start_time DESC, iu.id DESC";
+ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
 mysqli_stmt_bind_param($stmt, "ssss", $search, $like, $like, $like);
 mysqli_stmt_execute($stmt);

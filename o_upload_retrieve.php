@@ -4,10 +4,14 @@ include ('./includes/header_operator.html');
 require_once('db.php');
 
 $result = $dbc->query(
-    "SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on, s.full_name, ai.acronym
+    "SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on, 
+    COALESCE(s.full_name, staff.full_name, u.username) AS person_name,
+    ai.acronym
      FROM upload_file uf
      JOIN instrument_usage iu ON iu.id = uf.usage_id
-     JOIN student s ON s.id = iu.student_id
+     JOIN users AS u ON u.id = iu.user_id
+LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
+LEFT JOIN student AS s ON s.user_id = u.id
      JOIN analytical_instrument ai ON ai.id = iu.instrument_id
      ORDER BY uf.uploaded_on DESC"
 );
@@ -28,7 +32,7 @@ $result = $dbc->query(
         <?php if ($result && $result->num_rows > 0): ?>
             <table align="center" cellspacing="0" cellpadding="5">
                 <tr>
-                    <th align="left">Student Name</th>
+                    <th align="left">Name</th>
                     <th align="left">Instrument</th>
                     <th align="left">Title</th>
                     <th align="left">File Name</th>
@@ -36,7 +40,7 @@ $result = $dbc->query(
                 </tr>
                 <?php while ($row = $result->fetch_assoc()): ?>
                     <tr>
-                        <td><?= htmlspecialchars($row['full_name']) ?></td>
+                        <td><?= htmlspecialchars($row['person_name']) ?></td>
                         <td><?= htmlspecialchars($row['acronym']) ?></td>
                         <td><?= htmlspecialchars($row['title']) ?></td>
                         <td><?= htmlspecialchars($row['file_name']) ?></td>

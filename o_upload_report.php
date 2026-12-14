@@ -8,11 +8,13 @@ global $dbc;
 
 // Dropdown Usage
 $usageOptions = mysqli_query(
-$dbc, "SELECT iu.id, 
-COALECE(s.full_name, staff.full_name, u.username) AS person_name,
+$dbc, "SELECT iu.id, iu.user_id, 
+COALESCE(s.full_name, staff.full_name, u.username) AS person_name,
 ai.acronym AS instrument_acronym
 FROM instrument_usage AS iu
 JOIN users AS u ON u.id = iu.user_id
+LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
+LEFT JOIN student AS s ON s.user_id = u.id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 ORDER BY iu.id ASC"
 );
@@ -170,9 +172,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php while ($row = mysqli_fetch_assoc($usageOptions)): ?>
                 <option value="<?= $row['id']; ?>">
-                    <?= $row['id']; ?> -
-                    <?= htmlspecialchars($row['full_name']); ?> -
-                    <?= htmlspecialchars($row['acronym']); ?>
+                    <?= $row['user_id']; ?> -
+                    <?= htmlspecialchars($row['person_name']); ?> -
+                    <?= htmlspecialchars($row['instrument_acronym']); ?>
                 </option>
             <?php endwhile; ?>
 

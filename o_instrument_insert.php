@@ -123,7 +123,7 @@ if (isset($_POST['submit'])) {
 ?>
 
 <h2>INSERT NEW INSTRUMENT</h2>
-<form action="instrument_insert.php" method="post">
+<form action="o_instrument_insert.php" method="post">
     <p>Acronym: <input type="text" name="acronym" size="30" maxlength="30" value="<?php if (isset($_POST['acronym'])) echo $_POST['acronym']; ?>" /></p>
     <p>Instrument Name: <input type="text" name="instrument_name" size="20" maxlength="15" value="<?php if (isset($_POST['instrument_name'])) echo $_POST['instrument_name']; ?>" /></p>
     <p>Model: <input type="text" name="model" size="20" maxlength="15" value="<?php if (isset($_POST['model'])) echo $_POST['model']; ?>" /></p>

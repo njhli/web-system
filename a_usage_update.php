@@ -14,7 +14,7 @@ if ($selectedId > 0) {
         $dbc,
         "SELECT iu.*, s.full_name, ai.acronym
          FROM instrument_usage iu
-         JOIN student s ON s.id = iu.student_id
+         JOIN student s ON s.user_id = iu.user_id
          JOIN analytical_instrument ai ON ai.id = iu.instrument_id
          WHERE iu.id = ?"
     );
@@ -26,7 +26,7 @@ if ($selectedId > 0) {
 
 $studentOptions = mysqli_query(
     $dbc,
-    "SELECT id, full_name FROM student ORDER BY full_name"
+    "SELECT user_id, full_name FROM student ORDER BY full_name"
 );
 $instrumentOptions = mysqli_query(
     $dbc,
@@ -48,10 +48,10 @@ if (isset($_POST['update'])) {
     }
 
     // Validate car_id
-    if (empty($_POST['student_id'])) {
+    if (empty($_POST['user_id'])) {
         $errors[] = 'You forgot to enter name.';
     } else {
-        $student_id = (int)($_POST['student_id'] ?? 0);
+        $user_id = (int)($_POST['user_id'] ?? 0);
     }
 
    // check for car manufacturer 
@@ -98,12 +98,12 @@ if (isset($_POST['update'])) {
     }
         $charges = $durationHours * (float) $rateRow ['rate'];
         // Update the car details
-        $query = "UPDATE instrument_usage SET student_id = ?, instrument_id = ?, usage_date = ?, start_time = ?, end_time = ?, charges = ?, duration = ? WHERE id = ?";
+        $query = "UPDATE instrument_usage SET user_id = ?, instrument_id = ?, usage_date = ?, start_time = ?, end_time = ?, charges = ?, duration = ? WHERE id = ?";
         $stmt = mysqli_prepare($dbc, $query); // Run the query
         
         mysqli_stmt_bind_param($stmt,
         "iisssddi",
-        $student_id,
+        $user_id,
         $instrument_id,
         $usage_date,
         $start_time,
@@ -137,13 +137,13 @@ if (isset($_POST['update'])) {
 if ($usageRow):
 ?>
     <h1>Update Instrument Usage</h1>
-    <form action = "usage_update.php" method="post">
+    <form action = "a_usage_update.php" method="post">
         <input type="hidden" name="id" value="<?= (int)$selectedId ?>">
 <p>Name:
-<select name="student_id" required>
+<select name="user_id" required>
   <?php while ($student = mysqli_fetch_assoc($studentOptions)): ?>
-    <option value="<?= (int)$student['id'] ?>"
-      <?= (int)$student['id'] === (int)$usageRow['student_id'] ? 'selected' : '' ?>>
+    <option value="<?= (int)$student['user_id'] ?>"
+      <?= (int)$student['user_id'] === (int)$usageRow['user_id'] ? 'selected' : '' ?>>
       <?= htmlspecialchars($student['full_name'], ENT_QUOTES, 'UTF-8') ?>
     </option></p>
   <?php endwhile; ?>

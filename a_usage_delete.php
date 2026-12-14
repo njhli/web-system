@@ -32,7 +32,7 @@ if (isset($_POST['delete'])) {
         }
     }
 
-    echo '<p><a href="usage_view.php">Back to instrument usage</a></p>';
+    echo '<p><a href="a_usage_view.php">Back to instrument usage</a></p>';
 } else {
     echo '<h1>Error!</h1><p class="error">Invalid delete request.</p>';
 }

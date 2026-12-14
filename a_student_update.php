@@ -109,7 +109,7 @@ $result = @mysqli_query($dbc, $listQuery); // Run the query
 if ($selectedName){
 ?>
     <h1>Update Student Details</h1>
-    <form action = "student_update.php" method="post">
+    <form action = "a_student_update.php" method="post">
         <input type="hidden" name="id" value="<?= (int)$selectedId ?>">
 
     <p>Full Name: <input type="text" name="full_name" size="30" maxlength="100" value="<?= htmlspecialchars($selectedName['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required/></p>

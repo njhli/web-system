@@ -26,10 +26,10 @@ mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
 ?>
-<form action="instrument_view.php" method="get">
+<form action="s_instrument_view.php" method="get">
   <p>Search: <input type="search" name="search" placeholder="search" value="<?= htmlspecialchars($search , ENT_QUOTES, 'UTF-8') ?>">
   <button type="submit">Search</button>
-  <a href="instrument_view.php">Clear</a>
+  <a href="s_instrument_view.php">Clear</a>
   </p>
 </form>
 

@@ -8,7 +8,7 @@ $page_title = 'INSERT Instrument Usage';
 
 $studentOptions = mysqli_query(
     $dbc,
-    "SELECT id, full_name FROM student ORDER BY full_name"
+    "SELECT user_id, full_name FROM student ORDER BY full_name"
 );
 $instrumentOptions = mysqli_query(
     $dbc,
@@ -25,10 +25,10 @@ if (isset($_POST['submit'])) {
     $errors = array(); // Initialize error array.
     
     // Check for car name.
-    if (empty($_POST['student_id'])) {
+    if (empty($_POST['user_id'])) {
         $errors[] = 'You forgot to enter name.';
     } else {
-        $student_id = (int)($_POST['student_id'] ?? 0);
+        $user_id = (int)($_POST['user_id'] ?? 0);
     }
 
    // check for car manufacturer 
@@ -65,7 +65,7 @@ if (isset($_POST['submit'])) {
 
     $insertRate = mysqli_prepare($dbc,
         "INSERT INTO instrument_usage (
-        student_id,
+        user_id,
         instrument_id,
         usage_date,
         start_time,
@@ -91,7 +91,7 @@ if (isset($_POST['submit'])) {
 
         mysqli_stmt_bind_param($insertRate,
         "iisssdd",
-        $student_id,
+        $user_id,
         $instrument_id,
         $usage_date,
         $start_time,
@@ -141,14 +141,14 @@ if (isset($_POST['submit'])) {
 ?>
 
 <h2>INSERT USAGE</h2>
-<form action="usage_insert.php" method="post">
-    <p>Full Name: <select id="student_id" name="student_id" required>
+<form action="a_usage_insert.php" method="post">
+    <p>Full Name: <select id="user_id" name="user_id" required>
                     <option value="" disabled selected>Select name</option>
                     <option value="" ></option>
                     <?php
                         while ($row = mysqli_fetch_assoc($studentOptions)):
                     ?>
-                    <option value="<?= (int)$row['id'] ?>"> 
+                    <option value="<?= (int)$row['user_id'] ?>"> 
                         <?= htmlspecialchars($row['full_name']??'', ENT_QUOTES, 'UTF-8')?>
                     </option>
                     <?php endwhile; ?>

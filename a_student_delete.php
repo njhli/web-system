@@ -44,7 +44,7 @@ if (isset($_POST['delete'])) {
         }}}
      mysqli_stmt_close($check);
         }}
-    echo '<p><a href="student_view.php">Back to students</a></p>';
+    echo '<p><a href="a_student_view.php">Back to students</a></p>';
 } else {
     echo '<h1>Error!</h1><p class="error">Invalid delete request.</p>';
 }

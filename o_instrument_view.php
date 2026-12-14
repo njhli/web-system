@@ -60,7 +60,7 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['pm_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
-            <form action="instrument_update.php" method="get">
+            <form action="o_instrument_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
             <button type="button" class="update-instrument" data-id="' . (int)$row['id'] . '">Edit</button> </form></br>
             <button type="button" class="delete-instrument" data-id="' . (int)$row['id'] . '">DELETE</button>
@@ -78,7 +78,7 @@ if ($num>0){
 <!--add-->
 <dialog id="insert">
   <button type="button" id="cancel">Close</button>
-    <iframe src="instrument_insert.php" title="Add instrument" width="700" height="600"></iframe>
+    <iframe src="o_instrument_insert.php" title="Add instrument" width="700" height="600"></iframe>
 
 </dialog>
 <script>
@@ -107,7 +107,7 @@ const updateDialog = document.getElementById('update');
 document.querySelectorAll('.update-instrument').forEach((button) => {
     button.addEventListener('click', () => {
         document.getElementById('update-frame').src=
-        'instrument_update.php?id=' + encodeURIComponent(button.dataset.id);
+        'o_instrument_update.php?id=' + encodeURIComponent(button.dataset.id);
         updateDialog.showModal();
     });
 });
@@ -119,7 +119,7 @@ document.getElementById('cancel-update').addEventListener('click', () => {
 
 <!--delete-->
 <dialog id="delete-confirmation">
-    <form action="instrument_delete.php" method="post">
+    <form action="o_instrument_delete.php" method="post">
         <h2>Delete Instrument</h2>
         <p>Are you sure you want to delete this instrument?</p>
         <input type="hidden" name="id" id="delete-instrument-id">

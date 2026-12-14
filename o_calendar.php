@@ -28,7 +28,7 @@ $query = "
     FROM instrument_usage
 
     INNER JOIN student
-        ON student.id = instrument_usage.student_id
+        ON student.user_id = instrument_usage.user_id
 
     INNER JOIN analytical_instrument
         ON analytical_instrument.id = instrument_usage.instrument_id
