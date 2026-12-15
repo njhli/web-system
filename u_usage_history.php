@@ -30,6 +30,7 @@ SELECT
     iu.end_time,
     ai.rate AS rate,
     iu.charges,
+    iu.status,
     iu.created_at
 FROM instrument_usage AS iu
 JOIN users AS u ON u.id = iu.user_id
@@ -39,7 +40,7 @@ LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE iu.user_id = ?
 AND (? = '' OR ai.instrument_name LIKE ? OR ai.acronym LIKE ? OR iu.usage_date LIKE ?)
-ORDER BY iu.usage_date DESC, iu.start_time DESC, iu.id DESC";
+ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
 mysqli_stmt_bind_param($stmt, "issss", $userId, $search, $like, $like, $like);
 mysqli_stmt_execute($stmt);

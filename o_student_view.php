@@ -57,8 +57,7 @@ if ($num>0){
         <td align="left"><b>Full_name</b></td>
         <td align="left"><b>Department</b></td>
         <td align="left"><b>Email Address</b></td>
-        <td align="left"><b>Supervisor</b></td>
-        <td align="left"><b>Action</b></td>
+        <td align="left"><b>Action</b></td> 
     </tr>';
 
     while ($row = @mysqli_fetch_array($result, MYSQLI_ASSOC)){
@@ -66,7 +65,6 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['full_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['department_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['email_address'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
-        <td align="left">' . htmlspecialchars(trim(($row['title']??'').' '.($row['academic_staff_name'] ?? '')), ENT_QUOTES, 'UTF-8') . '</td>
         <td>
             <form action="student_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">

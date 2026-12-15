@@ -36,7 +36,8 @@ JOIN roles AS r ON r.id = u.role_id
 LEFT JOIN student AS s ON s.user_id = u.id
 LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
-WHERE (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
+WHERE iu.status = 'processing'
+AND (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
        OR ai.instrument_name LIKE ? OR ai.acronym LIKE ?)
 ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);

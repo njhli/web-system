@@ -42,9 +42,16 @@ $instrumentOptions = mysqli_query(
     "SELECT id, acronym FROM analytical_instrument ORDER BY acronym"
 );
 $instrument_ids = $_POST['instrument_id'] ?? [];
+
+$supervisorOptions = mysqli_query(
+    $dbc, "SELECT id, title, full_name FROM academic_staff ORDER BY full_name"
+);
+
+//tak guna
 $usage_date = trim($_POST['usage_date'] ?? '');
 $start_time = trim($_POST['start_time'] ?? '');
 $end_time = trim($_POST['end_time'] ?? '');
+
 $errors = [];
 $success = '';
 
@@ -58,6 +65,12 @@ if (isset($_POST['submit'])) {
         $errors[] = 'You forgot to select an instrument.';
     } else {
         $instrument_ids = array_map('intval', $instrument_ids);
+    }
+
+    if (empty($_POST['supervisor_id'])) {
+        $errors[] = "You forgot to select a supervisor";
+    } else {
+        $supervisor_id = (int)($_POST['supervisor_id'] ?? 0);
     }
 
     /*
@@ -97,12 +110,8 @@ if (isset($_POST['submit'])) {
         "INSERT INTO instrument_usage (
         user_id,
         instrument_id,
-        usage_date,
-        start_time,
-        end_time,
-        duration,
-        charges
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)" );
+        academic_staff_id
+    ) VALUES (?, ?, ?)" );
     $saveOk = true;
 
     foreach($instrument_ids as $instrument_id){
@@ -120,14 +129,10 @@ if (isset($_POST['submit'])) {
     $charges = $durationHours * (float) $rateRow ['rate'];
 
         mysqli_stmt_bind_param($insertRate,
-        "iisssdd",
+        "iii",
         $userId,
         $instrument_id,
-        $usage_date,
-        $start_time,
-        $end_time,
-        $durationHours,
-        $charges
+        $supervisor_id
         ); 
         $insertError = '';
         if (!mysqli_stmt_execute($insertRate)){
@@ -206,6 +211,16 @@ if (isset($_POST['submit'])) {
                 <?= htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') ?>
             </label><br>
         <?php endwhile; ?>
+
+    <p>Supervisor:
+    <select id="supervisor_id" name="supervisor_id" required>
+        <option value=""></option>
+        <?php while ($row = mysqli_fetch_assoc($supervisorOptions)): ?>
+        <option value="<?= (int)$row['id'] ?>">
+            <?= htmlspecialchars(trim(($row['title'] ?? '') . ' ' . ($row['full_name'] ?? '')), ENT_QUOTES, 'UTF-8') ?>
+        </option>
+        <?php endwhile; ?>
+    </select></p>
    <!-- 
     <p>Usage Date: <input type="date" id="usage_date" name="usage_date" value ="<?php if (isset($_POST['usage_date'])) echo $_POST['usage_date']; ?>" /></p>
     <p>Start Time: <input type="time" id="start_time" name="start_time" value="<?php if (isset($_POST['start_time'])) echo $_POST['start_time']; ?>" /></p>

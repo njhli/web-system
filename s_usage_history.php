@@ -30,6 +30,7 @@ SELECT
     iu.end_time,
     ai.rate AS rate,
     iu.charges,
+    iu.status,
     iu.created_at
 FROM instrument_usage AS iu
 JOIN users AS u ON u.id = iu.user_id
@@ -39,7 +40,7 @@ LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE iu.user_id = ?
 AND (? = '' OR ai.instrument_name LIKE ? OR ai.acronym LIKE ? OR iu.usage_date LIKE ?)
-ORDER BY iu.usage_date DESC, iu.start_time DESC, iu.id DESC";
+ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
 mysqli_stmt_bind_param($stmt, "issss", $userId, $search, $like, $like, $like);
 mysqli_stmt_execute($stmt);
@@ -64,6 +65,7 @@ if ($num>0){
         <td align="left"><b>Usage Date</b></td>
         <td align="left"><b>Start Time</b></td>
         <td align="left"><b>End Time</b></td>
+        <td align="left"><b>Status</b></td>
 
     </tr>';
 
@@ -76,6 +78,7 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['usage_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['start_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['end_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['status'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
       </tr>';
     }
     echo '</table>';

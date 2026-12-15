@@ -147,11 +147,6 @@ if ($roleName === "academic_staff" &&
         }
     }
 
-    if ($roleName === "student" &&
-        ($academicStaffId === false || !isset($academicStaff[(int)$academicStaffId]))) {
-        $errors[] = "Please select a valid academic staff member.";
-    }
-
     if ($roleName === "operator" &&
         ($instrumentId === false || !isset($instruments[(int)$instrumentId]))) {
         $errors[] = "Please select a valid analytical instrument.";
@@ -165,23 +160,21 @@ if ($roleName === "academic_staff" &&
             $saveStmt = mysqli_prepare(
                 $dbc,
                 "INSERT INTO student
-                    (user_id, full_name, department_id, email_address, academic_staff_id)
-                 VALUES (?, ?, ?, ?, ?)
+                    (user_id, full_name, department_id, email_address)
+                 VALUES (?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE
                     full_name = VALUES(full_name),
                     department_id = VALUES(department_id),
-                    email_address = VALUES(email_address),
-                    academic_staff_id = VALUES(academic_staff_id)"
+                    email_address = VALUES(email_address)"
             );
             if ($saveStmt !== false) {
                 mysqli_stmt_bind_param(
                     $saveStmt,
-                    "isisi",
+                    "isis",
                     $userId,
                     $fullName,
                     $departmentId,
-                    $emailAddress,
-                    $academicStaffId
+                    $emailAddress
                 );
                 $saveSucceeded = mysqli_stmt_execute($saveStmt);
                 if (!$saveSucceeded) {
@@ -393,19 +386,6 @@ function profileHtml($value)
                 <label for="email_address">Email</label>
                 <input id="email_address" name="email_address" type="email" maxlength="255"
                        value="<?php echo profileHtml($emailAddress); ?>" required>
-            <?php endif; ?>
-
-            <?php if ($roleName === "student"): ?>
-                <label for="academic_staff_id">Supervisor</label>
-                <select id="academic_staff_id" name="academic_staff_id" required>
-                    <option value="">Select supervisor</option>
-                    <?php foreach ($academicStaff as $id => $academicStaffName): ?>
-                        <option value="<?php echo (int)$id; ?>"
-                            <?php echo (string)$academicStaffId === (string)$id ? "selected" : ""; ?>>
-                            <?php echo profileHtml($academicStaffName); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
             <?php endif; ?>
 
             <?php if ($roleName === "operator"): ?>

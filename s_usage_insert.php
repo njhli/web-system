@@ -46,6 +46,9 @@ $usage_date = trim($_POST['usage_date'] ?? '');
 $start_time = trim($_POST['start_time'] ?? '');
 $end_time = trim($_POST['end_time'] ?? '');
 
+$errors = [];
+$success = '';
+
 // Check if the form has been submitted.
 if (isset($_POST['submit'])) {
 
@@ -58,6 +61,7 @@ if (isset($_POST['submit'])) {
         $instrument_ids = array_map('intval', $instrument_ids);
     }
     // Check for rental price per day.
+    /*
     if (empty($_POST['usage_date'])) {
         $errors[] = 'You forgot to enter the date.';
     } else {
@@ -81,6 +85,7 @@ if (isset($_POST['submit'])) {
         $errors[] = 'End time must be later than start time.';
         }
     }
+        */
     if (empty($errors)) { // If everything's okay.
 
 
@@ -91,13 +96,8 @@ if (isset($_POST['submit'])) {
     $insertRate = mysqli_prepare($dbc,
         "INSERT INTO instrument_usage (
         user_id,
-        instrument_id,
-        usage_date,
-        start_time,
-        end_time,
-        duration,
-        charges
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)" );
+        instrument_id
+    ) VALUES (?, ?)" );
     $saveOk = true;
 
     foreach($instrument_ids as $instrument_id){
@@ -115,14 +115,9 @@ if (isset($_POST['submit'])) {
     $charges = $durationHours * (float) $rateRow ['rate'];
 
         mysqli_stmt_bind_param($insertRate,
-        "iisssdd",
+        "ii",
         $userId,
-        $instrument_id,
-        $usage_date,
-        $start_time,
-        $end_time,
-        $durationHours,
-        $charges
+        $instrument_id
         ); 
         $insertError = '';
         if (!mysqli_stmt_execute($insertRate)){
@@ -138,11 +133,9 @@ if (isset($_POST['submit'])) {
             
             if ($saveOk) { 
                 // Print a success message.
-                echo '<h1 id="mainhead">Thank you!</h1>
-                <p>The record has been added successfully.</p><p><br /></p>';    
-            
-                exit();
+                $success ='The record has been added successfully.';    
             } else { // If it did not run OK.
+                $errors[] = 'The request could not be added due to a system error. We apologize for any inconvenience.';
                 echo '<h1 id="mainhead">System Error</h1>
                 <p class="error">The request could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
                 echo '<p>' . mysqli_error($dbc)  . '<br /><br />Query: ' . $insertError . '</p>'; // Debugging message.
@@ -179,6 +172,19 @@ if (isset($_POST['submit'])) {
             <section class = "usage-card">
 
 <h1>INSERT USAGE</h1>
+
+<?php foreach ($errors as $insertError): ?>
+    <p style="color:red;">
+        <?= htmlspecialchars($insertError) ?>
+    </p>
+<?php endforeach; ?>
+
+<?php if ($success): ?>
+    <p style="color:green;">
+        <?= htmlspecialchars($success) ?>
+    </p>
+<?php endif; ?>
+
 <form action="s_usage_insert.php" method="post">
 <link rel="stylesheet" href="includes/layout.css">
     <p>Academic Staff:</p>
@@ -191,9 +197,11 @@ if (isset($_POST['submit'])) {
                 <?= htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') ?>
             </label><br>
         <?php endwhile; ?>
+<!--
     <p>Usage Date: <input type="date" id="usage_date" name="usage_date" value ="<?php if (isset($_POST['usage_date'])) echo $_POST['usage_date']; ?>" /></p>
     <p>Start Time: <input type="time" id="start_time" name="start_time" value="<?php if (isset($_POST['start_time'])) echo $_POST['start_time']; ?>" /></p>
     <p>End Time: <input type="time" id="end_time" name="end_time" value="<?php if (isset($_POST['end_time'])) echo $_POST['end_time']; ?>" /></p>
+-->
     <p><input type="submit" name="submit" value="INSERT" /></p>
 </form>
 </section>
