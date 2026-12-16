@@ -13,30 +13,42 @@ global $dbc;
 
 $events = [];
 
-$query = "
-    SELECT
-        instrument_usage.id,
-        instrument_usage.usage_date,
-        instrument_usage.start_time,
-        instrument_usage.end_time,
+$query = 
+"SELECT
+    iu.id,
+    iu.usage_date,
+    iu.start_time,
+    iu.end_time,
 
-        student.full_name AS student_name,
+    CASE
+        WHEN booking_staff.user_id IS NOT NULL
+            THEN CONCAT_WS(' ', NULLIF(booking_staff.title, ''), booking_staff.full_name)
+        ELSE s.full_name
+    END AS person_name,
 
-        analytical_instrument.acronym AS instrument_acronym,
-        analytical_instrument.instrument_name
+    supervisor.title AS supervisor_title,
+    supervisor.full_name AS supervisor_name,
 
-    FROM instrument_usage
+    ai.acronym AS instrument_acronym,
+    ai.instrument_name
 
-    INNER JOIN student
-        ON student.user_id = instrument_usage.user_id
+FROM instrument_usage AS iu
 
-    INNER JOIN analytical_instrument
-        ON analytical_instrument.id = instrument_usage.instrument_id
+LEFT JOIN student AS s
+    ON s.user_id = iu.user_id
 
-    ORDER BY
-        instrument_usage.usage_date ASC,
-        instrument_usage.start_time ASC
-";
+LEFT JOIN academic_staff AS booking_staff
+    ON booking_staff.user_id = iu.user_id
+
+LEFT JOIN academic_staff AS supervisor
+    ON supervisor.id = COALESCE(iu.academic_staff_id, s.academic_staff_id)
+
+INNER JOIN analytical_instrument AS ai
+    ON ai.id = iu.instrument_id
+
+WHERE iu.status = 'processing'
+
+ORDER BY iu.usage_date ASC, iu.start_time ASC";
 
 $result = mysqli_query($dbc, $query);
 
@@ -54,7 +66,8 @@ while ($row = mysqli_fetch_assoc($result)) {
         "title" =>
             $row["instrument_acronym"] .
             " - " .
-            $row["student_name"],
+            $row["person_name"] .
+            ($row["supervisor_title"] ? " (" . $row["supervisor_title"] . " " . $row["supervisor_name"] . ")" : ""),
 
         "start" =>
             $row["usage_date"] .
@@ -67,7 +80,10 @@ while ($row = mysqli_fetch_assoc($result)) {
             $row["end_time"],
 
         "extendedProps" => [
-            "student_name" => $row["student_name"],
+            "person_name" => $row["person_name"].
+            ($row["supervisor_title"] ? " (" . $row["supervisor_title"] . " " . $row["supervisor_name"] . ")" : ""),
+            "supervisor_title" => $row["supervisor_title"],
+            "supervisor_name" => $row["supervisor_name"],
             "instrument_acronym" => $row["instrument_acronym"],
             "instrument_name" => $row["instrument_name"],
             "start_time" => $row["start_time"],
@@ -123,7 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const details = event.extendedProps;
 
             alert(
-                "Student: " + details.student_name +
+                "User: " + details.person_name +
                 "\nInstrument: " + details.instrument_acronym +
                 " - " + details.instrument_name +
                 "\nStart Time: " + details.start_time +

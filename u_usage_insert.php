@@ -101,8 +101,6 @@ if (isset($_POST['submit'])) {
     
     if (empty($errors)) { // If everything's okay.
 
-
-    $durationHours = (strtotime($end_time) - strtotime($start_time)) / 3600;    
     $instrumentRate = mysqli_prepare($dbc,
     "SELECT rate FROM analytical_instrument WHERE id = ?");
 
@@ -126,8 +124,6 @@ if (isset($_POST['submit'])) {
         $saveOk = false;
         break;
     }
-    $charges = $durationHours * (float) $rateRow ['rate'];
-
         mysqli_stmt_bind_param($insertRate,
         "iii",
         $userId,

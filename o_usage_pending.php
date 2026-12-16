@@ -47,9 +47,11 @@ JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE iu.status = 'pending'
   AND (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
        OR ai.instrument_name LIKE ? OR ai.acronym LIKE ?)
+AND EXISTS ( SELECT 1 FROM operator_instrument oi JOIN operator o ON o.id = oi.operator_id
+WHERE oi.instrument_id = iu.instrument_id AND o.user_id = ?)
 ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
-mysqli_stmt_bind_param($stmt, "ssss", $search, $like, $like, $like);
+mysqli_stmt_bind_param($stmt, "ssssi", $search, $like, $like, $like, $userId);
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
@@ -58,8 +60,6 @@ $num = @mysqli_num_rows($result);
     <p>Search: <input type="search" name="search" placeholder="search" value=" <?=htmlspecialchars($search , ENT_QUOTES, 'UTF-8')?>">
     <button type = "submit">Search</button>
     <a href="o_usage_pending.php">Clear</a>
-    <button type="button" class="insert-usage">Add</button>
-    <button type="button" class="upload-report">Upload Report</button>
     </p>
 </form>
 <?php
@@ -103,7 +103,7 @@ if ($num>0){
             ' . (($row['status'] ?? '') === 'pending'
                 ? '<button type="button" class="process-usage" data-id="' . (int)$row['id'] . '">Process</button>'
                 : '') . '
-            <button type="button" class="delete-usage" data-id="' . (int)$row['id'] . '">DELETE</button>
+            <button type="button" class="delete-usage" data-id="' . (int)$row['id'] . '">Reject</button>
         </td>
       </tr>';
     }
@@ -113,46 +113,6 @@ if ($num>0){
   echo '<p class="error">There are no instrument record.</p>';
 }
 ?>
-
-<!--add-->
-<dialog id="insert">
-  <button type="button" id="cancel">Close</button>
-    <iframe src="o_usage_insert.php" title="Add usage" width="700" height="600"></iframe>
-
-</dialog>
-<script>
-const insertDialog = document.getElementById('insert');
-
-document.querySelectorAll('.insert-usage').forEach((button) => {
-    button.addEventListener('click', () => {
-        insertDialog.showModal();
-    });
-});
-
-document.getElementById('cancel').addEventListener('click', () => {
-    insertDialog.close();
-});
-</script>
-
-<!--upload report-->
-<dialog id="upload">
-  <button type="button" id="cancel-upload">Close</button>
-    <iframe src="o_upload_report.php" title="Add usage" width="700" height="600"></iframe>
-
-</dialog>
-<script>
-const uploadDialog = document.getElementById('upload');
-
-document.querySelectorAll('.upload-report').forEach((button) => {
-    button.addEventListener('click', () => {
-        uploadDialog.showModal();
-    });
-});
-
-document.getElementById('cancel-upload').addEventListener('click', () => {
-    uploadDialog.close();
-});
-</script>
 
 <!--edit-->
 <dialog id="update">

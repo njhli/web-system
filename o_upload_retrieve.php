@@ -1,20 +1,25 @@
 <?php
 $page_title = 'UPLOADED REPORT';
-include ('./includes/header_operator.html');
+//include ('./includes/header_operator.html');
 require_once('db.php');
 
-$result = $dbc->query(
-    "SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on, 
-    COALESCE(s.full_name, staff.full_name, u.username) AS person_name,
-    ai.acronym
-     FROM upload_file uf
-     JOIN instrument_usage iu ON iu.id = uf.usage_id
-     JOIN users AS u ON u.id = iu.user_id
-LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
-LEFT JOIN student AS s ON s.user_id = u.id
-     JOIN analytical_instrument ai ON ai.id = iu.instrument_id
-     ORDER BY uf.uploaded_on DESC"
-);
+$stmt = mysqli_prepare($dbc, 
+"SELECT uf.id, uf.title, uf.file_name, uf.uploaded_on,
+COALESCE(s.full_name, staff.full_name, u.username) AS person_name, ai.acronym
+FROM upload_file uf
+JOIN instrument_usage iu ON iu.id = uf.usage_id
+JOIN users u ON u.id = iu.user_id
+LEFT JOIN academic_staff staff ON staff.user_id = u.id
+LEFT JOIN student s ON s.user_id = u.id
+JOIN analytical_instrument ai ON ai.id = iu.instrument_id
+WHERE EXISTS (
+SELECT 1 FROM operator_instrument oi JOIN operator o ON o.id = oi.operator_id
+WHERE oi.instrument_id = iu.instrument_id AND o.user_id = ? )
+ORDER BY uf.uploaded_on DESC ");
+
+mysqli_stmt_bind_param($stmt, "i", $userId);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 ?>
 
 <!DOCTYPE html>

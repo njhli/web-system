@@ -1,14 +1,16 @@
 <?php
 
 $page_title = 'UPLOAD Report';
-include ('./includes/header_operator.html');
+//include ('./includes/header_operator.html');
+require_once __DIR__ . '/includes/profile1.php';
 require_once('db.php');
 
 global $dbc;
 
 // Dropdown Usage
-$usageOptions = mysqli_query(
-$dbc, "SELECT iu.id, iu.user_id, iu.status,
+$usageOptionsStmt = mysqli_prepare(
+    $dbc,
+    "SELECT iu.id, iu.user_id, iu.status,
 COALESCE(s.full_name, staff.full_name, u.username) AS person_name,
 ai.acronym AS instrument_acronym
 FROM instrument_usage AS iu
@@ -17,12 +19,24 @@ LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
 LEFT JOIN student AS s ON s.user_id = u.id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE iu.status = 'processing'
+AND EXISTS (
+    SELECT 1
+    FROM operator_instrument oi
+    JOIN operator o ON o.id = oi.operator_id
+    WHERE oi.instrument_id = iu.instrument_id AND o.user_id = ?
+)
 ORDER BY iu.id ASC"
 );
 
-if (!$usageOptions) {
+if (!$usageOptionsStmt) {
     die('Error: ' . mysqli_error($dbc));
 }
+mysqli_stmt_bind_param($usageOptionsStmt, "i", $userId);
+if (!mysqli_stmt_execute($usageOptionsStmt)) {
+    die('Error: ' . mysqli_stmt_error($usageOptionsStmt));
+}
+$usageOptions = mysqli_stmt_get_result($usageOptionsStmt);
+mysqli_stmt_close($usageOptionsStmt);
 
 $errors = [];
 $success = '';
@@ -50,28 +64,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Maximum file size is 10MB.';
     }
 
-    // Get student_id & instrument_id from usages table
+    // Confirm the usage belongs to an instrument handled by this operator.
     if (!$errors) {
 
         $stmtUsage = mysqli_prepare(
             $dbc,
-            "SELECT user_id
-             FROM instrument_usage
-             WHERE id = ?"
+            "SELECT 1
+             FROM instrument_usage iu
+             JOIN operator_instrument oi ON oi.instrument_id = iu.instrument_id
+             JOIN operator o ON o.id = oi.operator_id
+             WHERE iu.id = ? AND iu.status = 'processing' AND o.user_id = ?
+             LIMIT 1"
         );
 
-        mysqli_stmt_bind_param($stmtUsage, "i", $usageId);
-        mysqli_stmt_execute($stmtUsage);
+        if (!$stmtUsage) {
+            die('Error: ' . mysqli_error($dbc));
+        }
+
+        mysqli_stmt_bind_param($stmtUsage, "ii", $usageId, $userId);
+        if (!mysqli_stmt_execute($stmtUsage)) {
+            die('Error: ' . mysqli_stmt_error($stmtUsage));
+        }
 
         $resultUsage = mysqli_stmt_get_result($stmtUsage);
         $usageData = mysqli_fetch_assoc($resultUsage);
-
         mysqli_stmt_close($stmtUsage);
 
         if (!$usageData) {
-            $errors[] = 'Usage record not found.';
-        } else {
-            $userId = $usageData['user_id'];
+            $errors[] = 'Usage record not found or not assigned to your instruments.';
         }
     }
 

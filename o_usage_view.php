@@ -13,8 +13,8 @@ global $dbc;
 
 $search = trim($_GET ['search']??'');
 $like = '%' . $search . '%';
-$query = "
-SELECT
+$query = 
+"SELECT
     iu.id,
     COALESCE(s.full_name, staff.full_name, u.username) AS person_name,
     CASE r.role_name
@@ -39,9 +39,11 @@ JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE iu.status = 'processing'
 AND (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
        OR ai.instrument_name LIKE ? OR ai.acronym LIKE ?)
+AND EXISTS ( SELECT 1 FROM operator_instrument oi JOIN operator o ON o.id = oi.operator_id
+WHERE oi.instrument_id = iu.instrument_id AND o.user_id = ?)
 ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
-mysqli_stmt_bind_param($stmt, "ssss", $search, $like, $like, $like);
+mysqli_stmt_bind_param($stmt, "ssssi", $search, $like, $like, $like, $userId);
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
@@ -68,6 +70,7 @@ if ($num>0){
         <td align="left"><b>End Time</b></td>
         <td align="left"><b>Rate /H</b></td>
         <td align="left"><b>Charge</b></td>
+        <td align="left"><b>Report</b></td>
         <td align="left"><b>Action</b></td>
 
     </tr>';
@@ -84,10 +87,16 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['charges'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
-            <form action="o_usage_update.php" method="get">
+            <form action="o_upload_retrieve.php" method="get">
+                <input type="hidden" name="id" value="' . (int)$row['id'] . '">
+                <button type="button" class="retrieve-report" data-id="' . (int)$row['id'] . '">View Reports</button>
+            </form>
+        </td>
+        <td>
+            <form action="o_usage_edit.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-            <button type="button" class="update-usage" data-id="' . (int)$row['id'] . '">Edit</button> </form></br>
-            <button type="button" class="delete-usage" data-id="' . (int)$row['id'] . '">DELETE</button>
+            <button type="button" class="update-usage" data-id="' . (int)$row['id'] . '">Edit</button> </form>
+            <button type="button" class="delete-usage" data-id="' . (int)$row['id'] . '">Delete</button>
         </td>
       </tr>';
     }
@@ -138,6 +147,26 @@ document.getElementById('cancel-upload').addEventListener('click', () => {
 });
 </script>
 
+<!--report retrieve-->
+<dialog id="retrieve">
+  <button type="button" id="cancel-retrieve">Close</button>
+    <iframe src="o_upload_retrieve.php" title="Retrieve reports" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const retrieveDialog = document.getElementById('retrieve');
+
+document.querySelectorAll('.retrieve-report').forEach((button) => {
+    button.addEventListener('click', () => {
+        retrieveDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-retrieve').addEventListener('click', () => {
+    retrieveDialog.close();
+});
+</script>
+
 <!--edit-->
 <dialog id="update">
   <button type="button" id="cancel-update">Close</button>
@@ -150,7 +179,7 @@ const updateDialog = document.getElementById('update');
 document.querySelectorAll('.update-usage').forEach((button) => {
     button.addEventListener('click', () => {
         document.getElementById('update-frame').src=
-        'o_usage_update.php?id=' + encodeURIComponent(button.dataset.id);
+        'o_usage_edit.php?id=' + encodeURIComponent(button.dataset.id);
         updateDialog.showModal();
     });
 });
