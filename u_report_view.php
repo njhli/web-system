@@ -1,7 +1,12 @@
 <?php
 $page_title = 'UPLOADED REPORT';
-include ('./includes/header_user.html');
+require_once __DIR__ . '/includes/profile1.php';
+//include ('./includes/header_user.html');
 require_once('db.php');
+$usage_id = (int)($_GET['usage_id'] ?? 0);
+if ($usage_id <= 0) {
+    exit("Invalid usage id.");
+}
 
 $userId = (int)($_SESSION["id"] ?? 0);
 $stmt = $dbc->prepare(
@@ -14,10 +19,10 @@ $stmt = $dbc->prepare(
 LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
 LEFT JOIN student AS s ON s.user_id = u.id
      JOIN analytical_instrument ai ON ai.id = iu.instrument_id
-     WHERE iu.user_id = ?
+     WHERE iu.user_id = ? AND iu.id = ?
      ORDER BY uf.uploaded_on DESC"
 );
-$stmt -> bind_param("i", $userId);
+$stmt -> bind_param("ii", $userId, $usage_id);
 $stmt -> execute();
 $result = $stmt -> get_result();
 ?>
@@ -32,7 +37,7 @@ $result = $stmt -> get_result();
 </head>
 <body>
 <div class="container">
-    <h2>All Reports</h2>
+    <h2>Uploaded Reports</h2>
     <div id="noticeList">
         <?php if ($result && $result->num_rows > 0): ?>
             <table align="center" cellspacing="0" cellpadding="5">

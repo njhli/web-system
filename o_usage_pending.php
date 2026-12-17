@@ -114,7 +114,7 @@ if ($num>0){
 }
 ?>
 
-<!--edit-->
+<!--process-->
 <dialog id="update">
   <button type="button" id="cancel-update">Close</button>
     <iframe id="update-frame" src="about:blank" title="Update" width="700" height="600"></iframe>

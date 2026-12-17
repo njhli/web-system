@@ -66,6 +66,7 @@ if ($num>0){
         <td align="left"><b>Start Time</b></td>
         <td align="left"><b>End Time</b></td>
         <td align="left"><b>Status</b></td>
+        <td align="left"><b>Report</b></td>
 
     </tr>';
 
@@ -79,6 +80,9 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['start_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['end_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['status'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>  
+        <td>
+            <button type="button" class="retrieve-preport" data-id="' . (int)$row['id'] . '">View Reports</button>
+        </td>
       </tr>';
     }
     echo '</table>';
@@ -87,3 +91,26 @@ if ($num>0){
   echo '<p class="error">There are no instrument record.</p>';
 }
 ?>
+
+<!--report retrieve-->
+<dialog id="retrieve">
+  <button type="button" id="cancel-retrieve">Close</button>
+    <iframe id="retrieve-frame" src="about:blank" title="Retrieve reports" width="700" height="600"></iframe>
+
+</dialog>
+<script>
+const retrieveDialog = document.getElementById('retrieve');
+const retrieveFrame = document.getElementById('retrieve-frame');
+
+document.querySelectorAll('.retrieve-preport').forEach((button) => {
+    button.addEventListener('click', () => {
+        retrieveFrame.src =
+        'u_report_view.php?usage_id=' + encodeURIComponent(button.dataset.id);
+        retrieveDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-retrieve').addEventListener('click', () => {
+    retrieveDialog.close();
+});
+</script>

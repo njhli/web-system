@@ -87,10 +87,7 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['charges'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
-            <form action="o_upload_retrieve.php" method="get">
-                <input type="hidden" name="id" value="' . (int)$row['id'] . '">
-                <button type="button" class="retrieve-report" data-id="' . (int)$row['id'] . '">View Reports</button>
-            </form>
+            <button type="button" class="retrieve-report" data-id="' . (int)$row['id'] . '">View Reports</button>
         </td>
         <td>
             <form action="o_usage_edit.php" method="get">
@@ -150,14 +147,17 @@ document.getElementById('cancel-upload').addEventListener('click', () => {
 <!--report retrieve-->
 <dialog id="retrieve">
   <button type="button" id="cancel-retrieve">Close</button>
-    <iframe src="o_upload_retrieve.php" title="Retrieve reports" width="700" height="600"></iframe>
+    <iframe id="retrieve-frame" src="about:blank" title="Retrieve reports" width="700" height="600"></iframe>
 
 </dialog>
 <script>
 const retrieveDialog = document.getElementById('retrieve');
+const retrieveFrame = document.getElementById('retrieve-frame');
 
 document.querySelectorAll('.retrieve-report').forEach((button) => {
     button.addEventListener('click', () => {
+        retrieveFrame.src =
+        'o_upload_retrieve.php?usage_id=' + encodeURIComponent(button.dataset.id);
         retrieveDialog.showModal();
     });
 });

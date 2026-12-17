@@ -6,6 +6,12 @@ $page_title = 'UPDATE Student';
 require_once ('db.php'); // Connect to the db.
 global $dbc;
 
+$operatorStmt = mysqli_prepare($dbc, "SELECT id FROM operator WHERE user_id = ?");
+mysqli_stmt_bind_param($operatorStmt, "i", $userId);
+mysqli_stmt_execute($operatorStmt);
+$operatorRow = mysqli_fetch_assoc(mysqli_stmt_get_result($operatorStmt));
+mysqli_stmt_close($operatorStmt);
+$operatorId = (int)($operatorRow['id'] ?? 0);
 $selectedId = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $usageRow = null;
 

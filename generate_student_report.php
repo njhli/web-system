@@ -51,8 +51,8 @@ try {
     $template->setValue('billing_year', escapeTemplateValue($year));
     $template->setValue('generated_date', escapeTemplateValue(date('d/m/Y')));
 
-    $sql = "
-    SELECT
+    $sql = 
+    "SELECT
         s.id AS student_id,
         s.full_name AS student_name,
         sv.title AS title,
@@ -71,8 +71,8 @@ try {
         ), 0) AS total_hours,
         COALESCE(SUM(iu.charges), 0) AS total_charges
     FROM instrument_usage AS iu
-    JOIN student AS s ON s.id = iu.student_id
-    JOIN academic_staff AS sv ON sv.id = s.academic_staff_id
+    JOIN student AS s ON s.user_id = iu.user_id
+    LEFT JOIN academic_staff AS sv ON sv.id = s.academic_staff_id
     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
     WHERE iu.usage_date >= ? AND iu.usage_date < ?
     GROUP BY s.id, s.full_name, ai.id, ai.acronym, iu.usage_date, sv.title, sv.full_name

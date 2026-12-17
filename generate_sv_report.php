@@ -51,37 +51,98 @@ try {
     $template->setValue('billing_year', escapeTemplateValue($year));
     $template->setValue('generated_date', escapeTemplateValue(date('d/m/Y')));
 
-    $sql = "
+
+    $sql = 
+    "SELECT
+    x.staff_id,
+    x.staff_title,
+    x.staff_name,
+    x.usage_type,
+    x.student_name,
+    x.instrument_name,
+    x.acronym,
+    COUNT(*) AS total_usage,
+    COALESCE(SUM(x.duration), 0) AS total_hours,
+    COALESCE(SUM(x.charges), 0) AS total_charges
+
+FROM (
+
+    -- Student usage under supervisor
     SELECT
         asf.id AS staff_id,
         asf.title AS staff_title,
         asf.full_name AS staff_name,
-        ai.id AS instrument_id,
-        ai.instrument_name AS instrument_name,
-        ai.acronym AS acronym,
-        COUNT(iu.id) AS total_usage,
-        COALESCE(SUM(
-            CASE
-                WHEN iu.start_time IS NOT NULL AND iu.end_time IS NOT NULL
-                THEN TIME_TO_SEC(TIMEDIFF(iu.end_time, iu.start_time)) / 3600
-                ELSE 0
-            END
-        ), 0) AS total_hours,
-        COALESCE(SUM(iu.charges), 0) AS total_charges
-    FROM instrument_usage AS iu
-    JOIN student AS s ON s.id = iu.student_id
-    JOIN academic_staff AS asf ON asf.id = s.academic_staff_id
-    JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
-    WHERE iu.usage_date >= ? AND iu.usage_date < ?
-    GROUP BY asf.id, asf.title, asf.full_name, ai.id, ai.instrument_name, ai.acronym
-    ORDER BY asf.full_name, ai.instrument_name, ai.acronym";
+        'supervisor' AS usage_type,
+        s.full_name AS student_name,
+        ai.instrument_name,
+        ai.acronym,
+        iu.duration,
+        iu.charges
+
+    FROM instrument_usage iu
+
+    JOIN student s
+        ON s.user_id = iu.user_id
+
+    JOIN academic_staff asf
+        ON asf.id = iu.academic_staff_id
+
+    JOIN analytical_instrument ai
+        ON ai.id = iu.instrument_id
+
+    WHERE iu.usage_date >= ?
+    AND iu.usage_date < ?
+    AND iu.status = 'processing'
+
+    UNION ALL
+
+    -- Academic staff own usage
+    SELECT
+        asf.id AS staff_id,
+        asf.title AS staff_title,
+        asf.full_name AS staff_name,
+        'own' AS usage_type,
+        NULL AS student_name,
+        ai.instrument_name,
+        ai.acronym,
+        iu.duration,
+        iu.charges
+
+    FROM instrument_usage iu
+
+    JOIN academic_staff asf
+        ON asf.user_id = iu.user_id
+
+    JOIN analytical_instrument ai
+        ON ai.id = iu.instrument_id
+
+    WHERE iu.usage_date >= ?
+    AND iu.usage_date < ?
+    AND iu.status = 'processing'
+
+) AS x
+
+GROUP BY
+    x.staff_id,
+    x.staff_title,
+    x.staff_name,
+    x.usage_type,
+    x.student_name,
+    x.instrument_name,
+    x.acronym
+
+ORDER BY
+    x.staff_name,
+    x.usage_type,
+    x.instrument_name
+";
 
     $stmt = $dbc->prepare($sql);
     if ($stmt === false) {
         throw new RuntimeException('Unable to prepare supervisor report query: ' . $dbc->error);
     }
 
-    $stmt->bind_param('ss', $startDate, $endDate);
+    $stmt->bind_param('ssss', $startDate, $endDate, $startDate, $endDate);
     if (!$stmt->execute()) {
         throw new RuntimeException('Unable to run supervisor report query: ' . $stmt->error);
     }
@@ -95,26 +156,57 @@ $supervisors = [];
 $overallCharges = 0.0;
 
 while ($row = $result->fetch_assoc()) {
-    $supervisorId = (string) $row['staff_id'];
-    $charges = (float) $row['total_charges'];
 
-    if (!isset($supervisors[$supervisorId])) {
-        $supervisors[$supervisorId] = [
-            'name' => $row['staff_title'] . ' ' . $row['staff_name'],
-            'rows' => [],
-            'total_charges' => 0.0,
+    $staffId = (int)$row['staff_id'];
+    $charges = (float)$row['total_charges'];
+
+    // Create academic staff group
+    if (!isset($supervisors[$staffId])) {
+
+        $supervisors[$staffId] = [
+            'name' => trim(
+                $row['staff_title'] . ' ' . $row['staff_name']
+            ),
+
+            'supervisor_rows' => [],
+            'own_rows' => [],
+
+            'supervisor_total' => 0.0,
+            'own_total' => 0.0
         ];
     }
 
-    $supervisors[$supervisorId]['rows'][] = [
+    // Prepare instrument information
+    $usageData = [
+        'student' => $row['student_name'] ?? '-',
         'instrument' => $row['instrument_name'],
         'acronym' => $row['acronym'],
-        'usage' => (string) $row['total_usage'],
-        'hours' => number_format((float) $row['total_hours'], 2),
-        'charges' => 'RM ' . number_format($charges, 2),
+        'usage' => (string)$row['total_usage'],
+        'hours' => number_format(
+            (float)$row['total_hours'], 2
+        ),
+        'charges' => 'RM ' . number_format($charges, 2)
     ];
 
-    $supervisors[$supervisorId]['total_charges'] += $charges;
+    // Student usage under supervisor
+    if ($row['usage_type'] === 'supervisor') {
+
+        $supervisors[$staffId]['supervisor_rows'][] = $usageData;
+
+        $supervisors[$staffId]['supervisor_total'] += $charges;
+
+    }
+
+    // Academic staff own usage
+    else {
+
+        $supervisors[$staffId]['own_rows'][] = $usageData;
+
+        $supervisors[$staffId]['own_total'] += $charges;
+
+    }
+
+    // Overall charges
     $overallCharges += $charges;
 }
 
@@ -131,35 +223,126 @@ $template->cloneBlock(
 );
 
 foreach ($supervisors as $index => $supervisor) {
+
     $blockNo = $index + 1;
 
+    // Academic staff name
     $template->setValue(
-        "supervisor#$blockNo",
+        "academic_staff#$blockNo",
         escapeTemplateValue($supervisor['name'])
     );
 
+    // Supervisor total
     $template->setValue(
         "supervisor_total_charges#$blockNo",
-        escapeTemplateValue(
-            'RM ' . number_format($supervisor['total_charges'], 2)
+        'RM ' . number_format(
+            $supervisor['supervisor_total'], 2
         )
     );
 
+    // Own usage total
+    $template->setValue(
+        "own_total_charges#$blockNo",
+        'RM ' . number_format(
+            $supervisor['own_total'], 2
+        )
+    );
+
+    // Combined charges
+    $totalCharges =
+        $supervisor['supervisor_total'] +
+        $supervisor['own_total'];
+
+    $template->setValue(
+        "charges#$blockNo",
+        'RM ' . number_format($totalCharges, 2)
+    );
+
+    // ==============================
+    // SUPERVISOR USAGE
+    // ==============================
+
     $rows = [];
 
-    foreach ($supervisor['rows'] as $row) {
+    foreach ($supervisor['supervisor_rows'] as $row) {
+
         $rows[] = [
-            "row_instrument#$blockNo" => escapeTemplateValue($row['instrument']),
-            "row_acronym#$blockNo" => escapeTemplateValue($row['acronym']),
-            "row_usage#$blockNo" => escapeTemplateValue($row['usage']),
-            "row_hours#$blockNo" => escapeTemplateValue($row['hours']),
-            "row_charges#$blockNo" => escapeTemplateValue($row['charges']),
+            "student#$blockNo" =>
+                escapeTemplateValue($row['student']),
+            "row_instrument#$blockNo" =>
+                escapeTemplateValue($row['instrument']),
+
+            "row_acronym#$blockNo" =>
+                escapeTemplateValue($row['acronym']),
+
+            "row_usage#$blockNo" =>
+                escapeTemplateValue($row['usage']),
+
+            "row_hours#$blockNo" =>
+                escapeTemplateValue($row['hours']),
+
+            "row_charges#$blockNo" =>
+                escapeTemplateValue($row['charges'])
+        ];
+    }
+
+    // Empty row if no student usage
+    if (empty($rows)) {
+        $rows[] = [
+            "student#$blockNo" => '-',
+            "row_instrument#$blockNo" => '-',
+            "row_acronym#$blockNo" => '-',
+            "row_usage#$blockNo" => '0',
+            "row_hours#$blockNo" => '0.00',
+            "row_charges#$blockNo" => 'RM 0.00'
         ];
     }
 
     $template->cloneRowAndSetValues(
         "row_instrument#$blockNo",
         $rows
+    );
+
+    // ==============================
+    // ACADEMIC STAFF OWN USAGE
+    // ==============================
+
+    $ownRows = [];
+
+    foreach ($supervisor['own_rows'] as $row) {
+
+        $ownRows[] = [
+            "c_row_instrument#$blockNo" =>
+                escapeTemplateValue($row['instrument']),
+
+            "c_row_acronym#$blockNo" =>
+                escapeTemplateValue($row['acronym']),
+
+            "c_row_usage#$blockNo" =>
+                escapeTemplateValue($row['usage']),
+
+            "c_row_hours#$blockNo" =>
+                escapeTemplateValue($row['hours']),
+
+            "c_row_charges#$blockNo" =>
+                escapeTemplateValue($row['charges'])
+        ];
+    }
+
+    // Empty row if no own usage
+    if (empty($ownRows)) {
+        $ownRows[] = [
+            "c_row_instrument#$blockNo" => '-',
+            "c_row_acronym#$blockNo" => '-',
+            "c_row_usage#$blockNo" => '0',
+            "c_row_hours#$blockNo" => '0.00',
+            "c_row_charges#$blockNo" => 'RM 0.00'
+        ];
+    }
+
+    $template->cloneRowAndSetValues(
+        "c_row_instrument#$blockNo",
+        $ownRows
     );
 }
 
