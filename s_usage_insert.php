@@ -60,6 +60,15 @@ if (isset($_POST['submit'])) {
     } else {
         $instrument_ids = array_map('intval', $instrument_ids);
     }
+
+    //$collaborator = trim($_POST['collaborator'] ?? '');
+
+    if (empty($_POST['collaborator'])){
+        $errors[] = 'State you collaborator';
+    } else {
+        $collaborator = trim($_POST['collaborator']);
+    }
+
     // Check for rental price per day.
     /*
     if (empty($_POST['usage_date'])) {
@@ -96,8 +105,9 @@ if (isset($_POST['submit'])) {
     $insertRate = mysqli_prepare($dbc,
         "INSERT INTO instrument_usage (
         user_id,
-        instrument_id
-    ) VALUES (?, ?)" );
+        instrument_id,
+        collaborator
+    ) VALUES (?, ?, ?)" );
     $saveOk = true;
 
     foreach($instrument_ids as $instrument_id){
@@ -115,9 +125,10 @@ if (isset($_POST['submit'])) {
     $charges = $durationHours * (float) $rateRow ['rate'];
 
         mysqli_stmt_bind_param($insertRate,
-        "ii",
+        "iis",
         $userId,
-        $instrument_id
+        $instrument_id,
+        $collaborator
         ); 
         $insertError = '';
         if (!mysqli_stmt_execute($insertRate)){
@@ -142,16 +153,7 @@ if (isset($_POST['submit'])) {
                 exit();
             }
                 
-    } else { // Report the errors.
-    
-        echo '<h1 id="mainhead">Error!</h1>
-        <p class="error">The following error(s) occurred:<br />';
-        foreach ($errors as $msg) { // Print each error.
-            echo " - $msg<br />\n";
-        }
-        echo '</p><p>Please try again.</p><p><br /></p>';
-        
-    } // End of if (empty($errors)) IF.
+    }
 
     mysqli_close($dbc); // Close the database connection.
         
@@ -187,9 +189,9 @@ if (isset($_POST['submit'])) {
 
 <form action="s_usage_insert.php" method="post">
 <link rel="stylesheet" href="includes/layout.css">
-    <p>Academic Staff:</p>
+    <p>Academic Staff:
     <input type="text" id="staff_name" value="<?= htmlspecialchars($selectedName['full_name'], ENT_QUOTES, 'UTF-8') ?>" readonly>
-
+    </p>
     <p>Instrument:</p>
         <?php while ($row = mysqli_fetch_assoc($instrumentOptions)): ?>
             <label>
@@ -197,6 +199,9 @@ if (isset($_POST['submit'])) {
                 <?= htmlspecialchars($row['acronym'] ?? '', ENT_QUOTES, 'UTF-8') ?>
             </label><br>
         <?php endwhile; ?>
+    <p>Collaborator:
+    <input type="text" id="collaborator" name="collaborator" value="<?=  htmlspecialchars($_POST['collaborator'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+    </p>
 <!--
     <p>Usage Date: <input type="date" id="usage_date" name="usage_date" value ="<?php if (isset($_POST['usage_date'])) echo $_POST['usage_date']; ?>" /></p>
     <p>Start Time: <input type="time" id="start_time" name="start_time" value="<?php if (isset($_POST['start_time'])) echo $_POST['start_time']; ?>" /></p>

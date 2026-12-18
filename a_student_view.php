@@ -84,7 +84,7 @@ if ($num>0){
 }
 
 ?>
-<!--add-->
+<!--add
 <dialog id="insert">
   <button type="button" id="cancel">Close</button>
     <iframe src="a_student_insert.php" title="Add student" width="700" height="600"></iframe>
@@ -104,7 +104,8 @@ document.getElementById('cancel').addEventListener('click', () => {
 });
 </script>
 
-<!--edit-->
+
+edit
 <dialog id="update">
   <button type="button" id="cancel-update">Close</button>
     <iframe id="update-frame" src="about:blank" title="Update" width="700" height="600"></iframe>
@@ -126,7 +127,7 @@ document.getElementById('cancel-update').addEventListener('click', () => {
 });
 </script>
 
-<!--delete-->
+delete
 <dialog id="delete-confirmation">
     <form action="a_student_delete.php" method="post">
         <h2>Delete Student</h2>
@@ -151,3 +152,4 @@ document.getElementById('cancel-delete').addEventListener('click', () => {
     deleteDialog.close();
 });
 </script>
+-->

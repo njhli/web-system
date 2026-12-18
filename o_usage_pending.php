@@ -31,6 +31,7 @@ SELECT
     ai.rate AS rate,
     iu.charges,
     iu.status,
+    iu.collaborator,
     COALESCE(staff.title, '') AS staff_title,
     COALESCE(staff.full_name, '') AS staff_name,
     COALESCE(supervisor.title, '') AS supervisor_title,
@@ -78,6 +79,7 @@ if ($num>0){
         <td align="left"><b>Charge</b></td>
         <td align="left"><b>Status</b></td>
         <td align="left"><b>Supervisor</b></td>
+        <td align="left"><b>Collaborator</b></td>
         <td align="left"><b>Action</b></td>
 
     </tr>';
@@ -99,6 +101,7 @@ if ($num>0){
             ENT_QUOTES,
             'UTF-8'
         ) . '</td>
+        <td align="left">' . htmlspecialchars($row['collaborator'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
             ' . (($row['status'] ?? '') === 'pending'
                 ? '<button type="button" class="process-usage" data-id="' . (int)$row['id'] . '">Process</button>'

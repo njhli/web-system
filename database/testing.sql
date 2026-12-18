@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 15, 2026 at 10:05 AM
+-- Generation Time: Dec 18, 2026 at 08:38 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -129,33 +129,33 @@ CREATE TABLE `instrument_usage` (
   `charges` decimal(10,2) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `academic_staff_id` int(11) DEFAULT NULL,
-  `status` enum('pending','processing') NOT NULL DEFAULT 'pending'
+  `status` enum('pending','processing') NOT NULL DEFAULT 'pending',
+  `collaborator` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `instrument_usage`
 --
 
-INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `duration`, `charges`, `created_at`, `academic_staff_id`, `status`) VALUES
-(10, 4, 15, '2026-12-10', '08:00:00', '18:00:00', 10.00, 200.00, '2026-12-10 07:12:39', NULL, 'processing'),
-(12, 4, 6, '2026-12-10', '08:00:00', '18:00:00', 10.00, 500.00, '2026-12-10 07:12:39', NULL, 'processing'),
-(13, 6, 7, '2026-12-10', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-10 07:13:29', NULL, 'processing'),
-(14, 6, 8, '2026-12-10', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-10 07:13:29', NULL, 'processing'),
-(15, 6, 9, '2026-12-10', '08:00:00', '18:00:00', 10.00, 200.00, '2026-12-10 07:13:29', NULL, 'processing'),
-(16, 9, 16, '2026-12-14', '10:00:00', '18:00:00', 8.00, 280.00, '2026-12-14 02:41:58', NULL, 'processing'),
-(17, 9, 13, '2026-12-14', '10:00:00', '19:00:00', 9.00, 270.00, '2026-12-14 02:41:58', NULL, 'processing'),
-(19, 4, 11, '2026-12-14', '10:00:00', '18:00:00', 8.00, 240.00, '2026-12-14 02:57:20', NULL, 'processing'),
-(21, 4, 7, '2026-12-17', '00:00:00', '21:39:00', 21.65, 649.50, '2026-12-14 04:39:13', NULL, 'processing'),
-(22, 4, 7, '2026-12-17', '00:00:00', '21:39:00', 21.65, 649.50, '2026-12-14 04:42:58', NULL, 'processing'),
-(23, 7, 13, '2026-12-24', '09:00:00', '14:00:00', 5.00, 150.00, '2026-12-14 06:17:50', NULL, 'processing'),
-(24, 7, 9, '2026-12-24', '09:00:00', '14:00:00', 5.00, 100.00, '2026-12-14 06:17:50', NULL, 'processing'),
-(25, 9, 16, '2026-12-30', '10:00:00', '18:00:00', 8.00, 280.00, '2026-12-14 06:32:24', NULL, 'processing'),
-(26, 9, 9, '2027-01-04', '10:00:00', '18:00:00', 8.00, 160.00, '2026-12-14 06:43:28', NULL, 'processing'),
-(28, 4, 11, '2026-12-15', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-15 02:52:06', NULL, 'processing'),
-(29, 4, 13, '2026-12-16', '09:00:00', '17:00:00', 8.00, 240.00, '2026-12-15 03:45:06', NULL, 'processing'),
-(30, 10, 5, NULL, NULL, NULL, NULL, NULL, '2026-12-15 06:51:03', 1, 'pending'),
-(31, 6, 15, NULL, NULL, NULL, NULL, NULL, '2026-12-15 08:54:52', NULL, 'pending'),
-(32, 6, 4, NULL, NULL, NULL, NULL, NULL, '2026-12-15 08:59:36', NULL, 'pending');
+INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `duration`, `charges`, `created_at`, `academic_staff_id`, `status`, `collaborator`) VALUES
+(37, 4, 6, '2026-12-21', '08:54:00', '17:54:00', 9.00, 450.00, '2026-12-17 07:50:53', 2, 'processing', NULL),
+(38, 4, 14, '2026-12-17', '08:54:00', '17:54:00', 9.00, 180.00, '2026-12-17 07:50:53', 2, 'processing', NULL),
+(39, 4, 11, '2026-12-29', '07:55:00', '18:55:00', 11.00, 330.00, '2026-12-17 07:50:54', 2, 'processing', NULL),
+(40, 7, 4, '2026-12-25', '08:55:00', '18:55:00', 10.00, 250.00, '2026-12-17 07:51:22', 1, 'processing', NULL),
+(41, 7, 5, '2026-12-14', '08:53:00', '17:53:00', 9.00, 270.00, '2026-12-17 07:51:22', 1, 'processing', NULL),
+(42, 7, 13, '2026-12-23', '08:54:00', '18:54:00', 10.00, 300.00, '2026-12-17 07:51:22', 1, 'processing', NULL),
+(43, 9, 16, '2026-12-11', '06:53:00', '19:53:00', 13.00, 455.00, '2026-12-17 07:51:47', 3, 'processing', NULL),
+(44, 9, 9, '2026-12-25', '06:54:00', '18:55:00', 12.02, 240.33, '2026-12-17 07:51:47', 3, 'processing', NULL),
+(45, 9, 11, '2026-12-31', '08:56:00', '18:56:00', 10.00, 300.00, '2026-12-17 07:51:47', 3, 'processing', NULL),
+(46, 10, 4, '2026-12-10', '07:53:00', '16:53:00', 9.00, 225.00, '2026-12-17 07:52:12', 2, 'processing', NULL),
+(47, 10, 7, '2026-12-09', '06:53:00', '17:53:00', 11.00, 330.00, '2026-12-17 07:52:12', 2, 'processing', NULL),
+(48, 10, 9, '2026-12-07', '03:52:00', '19:52:00', 16.00, 320.00, '2026-12-17 07:52:12', 2, 'processing', NULL),
+(49, 6, 13, '2026-12-02', '06:00:00', '19:00:00', 13.00, 390.00, '2026-12-17 07:56:31', NULL, 'processing', NULL),
+(50, 6, 9, '2026-12-30', '06:59:00', '18:59:00', 12.00, 240.00, '2026-12-17 07:56:31', NULL, 'processing', NULL),
+(51, 6, 7, '2026-12-11', '07:59:00', '18:59:00', 11.00, 330.00, '2026-12-17 07:56:34', NULL, 'processing', NULL),
+(52, 5, 16, '2026-12-23', '08:59:00', '12:59:00', 4.00, 140.00, '2026-12-17 07:56:55', NULL, 'processing', NULL),
+(53, 5, 8, '2026-12-21', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-17 07:56:55', NULL, 'processing', NULL),
+(54, 5, 12, '2026-12-23', '08:58:00', '17:59:00', 9.02, 180.33, '2026-12-17 07:56:55', NULL, 'processing', NULL);
 
 -- --------------------------------------------------------
 
@@ -187,7 +187,8 @@ CREATE TABLE `operator` (
 --
 
 INSERT INTO `operator` (`id`, `user_id`, `full_name`) VALUES
-(1, 3, 'wida');
+(1, 3, 'wida'),
+(2, 11, 'www');
 
 -- --------------------------------------------------------
 
@@ -205,7 +206,19 @@ CREATE TABLE `operator_instrument` (
 --
 
 INSERT INTO `operator_instrument` (`operator_id`, `instrument_id`) VALUES
-(1, 5);
+(1, 4),
+(1, 5),
+(1, 6),
+(1, 7),
+(1, 8),
+(1, 9),
+(1, 11),
+(1, 12),
+(1, 13),
+(1, 14),
+(1, 15),
+(1, 16),
+(2, 6);
 
 -- --------------------------------------------------------
 
@@ -284,16 +297,6 @@ CREATE TABLE `upload_file` (
   `uploaded_on` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `upload_file`
---
-
-INSERT INTO `upload_file` (`id`, `usage_id`, `title`, `description`, `file_name`, `file_type`, `uploaded_on`) VALUES
-(7, 10, 'lll', NULL, '79518de68f459258fccba643c577c139.pdf', 'application/octet-stream', '2026-12-14 04:00:12'),
-(8, 10, 'qw', NULL, '08053ee0c45388b3cc347b99566a2244.pdf', 'application/octet-stream', '2026-12-14 04:02:29'),
-(9, 10, 'pp', NULL, '94d689c31d39413e80d688a4777b7591.pdf', 'application/octet-stream', '2026-12-14 04:18:49'),
-(10, 17, 'sgfd', NULL, '3e82a16a401c07dcc9c603e7b6865a8a.pdf', 'application/octet-stream', '2026-12-14 04:20:04');
-
 -- --------------------------------------------------------
 
 --
@@ -324,7 +327,8 @@ INSERT INTO `users` (`id`, `username`, `password_hash`, `role_id`, `is_active`, 
 (7, 'student2', '$2y$12$W78REh430t4XjOz/YA8khuJ6M4OwLsWg.8SzU9S76Py7DCDIuwtOO', 4, 1, 1, '2026-12-09 09:01:46'),
 (8, 'test2', '$2y$12$3ZlNTarXHg7h9BsjzIjn0OpL5FrwphzeGQcQGoiVtIOhNqsgmjLNe', 5, 1, 1, '2026-12-10 02:50:09'),
 (9, 'student3', '$2y$12$WbwK7ZFXXiOf.DJUT2iSAOMMysFvt6pCt7oz4q6TariOwE8cqKIWW', 4, 1, 1, '2026-12-14 02:22:46'),
-(10, 'student4', '$2y$12$7Phv5YvMNkafeVoUPatsueJ2w9eWpMJejX0ZDnAYHWI/.TYTh4Nc6', 4, 1, 1, '2026-12-15 02:28:08');
+(10, 'student4', '$2y$12$7Phv5YvMNkafeVoUPatsueJ2w9eWpMJejX0ZDnAYHWI/.TYTh4Nc6', 4, 1, 1, '2026-12-15 02:28:08'),
+(11, 'operator2', '$2y$12$p5vCSiVhSmz6wUSezAFyOuqYMF3r1dguwULirsxjTsjZJXjSnfLJK', 3, 1, 1, '2026-12-18 04:41:01');
 
 --
 -- Indexes for dumped tables
@@ -444,7 +448,7 @@ ALTER TABLE `department`
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=55;
 
 --
 -- AUTO_INCREMENT for table `manager`
@@ -456,7 +460,7 @@ ALTER TABLE `manager`
 -- AUTO_INCREMENT for table `operator`
 --
 ALTER TABLE `operator`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `roles`
@@ -480,13 +484,13 @@ ALTER TABLE `supervisor`
 -- AUTO_INCREMENT for table `upload_file`
 --
 ALTER TABLE `upload_file`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- Constraints for dumped tables

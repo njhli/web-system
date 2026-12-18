@@ -31,6 +31,7 @@ SELECT
     ai.rate AS rate,
     iu.charges,
     iu.status,
+    iu.collaborator,
     iu.created_at
 FROM instrument_usage AS iu
 JOIN users AS u ON u.id = iu.user_id
@@ -66,6 +67,7 @@ if ($num>0){
         <td align="left"><b>Start Time</b></td>
         <td align="left"><b>End Time</b></td>
         <td align="left"><b>Status</b></td>
+        <td allign="left"><b>Collaborator</b></td>
         <td align="left"><b>Report</b></td>
 
     </tr>';
@@ -80,6 +82,7 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['start_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['end_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['status'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>  
+        <td align="left">' . htmlspecialchars($row['collaborator'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td>
             <button type="button" class="retrieve-preport" data-id="' . (int)$row['id'] . '">View Reports</button>
         </td>
