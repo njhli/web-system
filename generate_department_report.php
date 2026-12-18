@@ -56,7 +56,8 @@ try {
         d.department_name AS department,
         ai.id AS instrument_id,
         ai.acronym,
-        COUNT(DISTINCT iu.student_id) AS total_students,
+        SUM(CASE WHEN s.user_id IS NOT NULL THEN 1 ELSE 0 END) AS student_usage,
+        SUM(CASE WHEN ast.user_id IS NOT NULL THEN 1 ELSE 0 END) AS academic_staff_usage,
         COUNT(iu.id) AS total_usage,
         COALESCE(SUM(
             CASE
@@ -67,8 +68,10 @@ try {
         ), 0) AS total_hours,
         COALESCE(SUM(iu.charges), 0) AS total_charges
     FROM instrument_usage AS iu
-    JOIN student AS s ON s.id = iu.student_id
-    JOIN department AS d ON d.id = s.department_id
+    LEFT JOIN student AS s ON s.user_id = iu.user_id
+    LEFT JOIN academic_staff AS ast ON ast.user_id = iu.user_id
+    JOIN department AS d
+        ON d.id = COALESCE(s.department_id, ast.department_id)
     JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
     WHERE iu.usage_date >= ? AND iu.usage_date < ?
     GROUP BY d.id, d.department_name, ai.id, ai.acronym
@@ -105,7 +108,8 @@ while ($row = $result->fetch_assoc()) {
 
     $departments[$departmentId]['rows'][] = [
         'instrument' => $row['acronym'],
-        'students' => (string) $row['total_students'],
+        'student' => (string) $row['student_usage'],
+        'academic_staff' => (string) $row['academic_staff_usage'],
         'usage' => (string) $row['total_usage'],
         'hours' => number_format((float) $row['total_hours'], 2),
         'charges' => 'RM ' . number_format($charges, 2),
@@ -146,8 +150,9 @@ foreach ($departments as $index => $department) {
 
     foreach ($department['rows'] as $row) {
         $rows[] = [
+            "student#$blockNo" => escapeTemplateValue($row['student']),
+            "academic_staff#$blockNo" => escapeTemplateValue($row['academic_staff']),
             "row_instrument#$blockNo" => escapeTemplateValue($row['instrument']),
-            "row_student#$blockNo" => escapeTemplateValue($row['students']),
             "row_usage#$blockNo" => escapeTemplateValue($row['usage']),
             "row_hours#$blockNo" => escapeTemplateValue($row['hours']),
             "row_charges#$blockNo" => escapeTemplateValue($row['charges']),
@@ -178,8 +183,18 @@ if (!function_exists('exec')) {
     throw new RuntimeException('PHP exec() is disabled.');
 }
 
+$profileDir = sys_get_temp_dir() . '\\lo-profile-' . bin2hex(random_bytes(6));
+$userInstallation = '-env:UserInstallation=file:///'
+    . str_replace('\\', '/', $profileDir);
+
+if (is_file($pdfFile)) {
+    unlink($pdfFile);
+}
+
 $command = escapeshellarg($sofficePath)
-    . ' --headless --convert-to pdf --outdir '
+    . ' --headless --norestore --nolockcheck --nofirststartwizard '
+    . escapeshellarg($userInstallation)
+    . ' --convert-to pdf --outdir '
     . escapeshellarg($outputDir)
     . ' '
     . escapeshellarg($outputFile)
@@ -193,9 +208,15 @@ if ($exitCode !== 0 || !is_file($pdfFile) || filesize($pdfFile) === 0) {
     );
 }
 
+while (ob_get_level() > 0) {
+    ob_end_clean();
+}
+
 header('Content-Type: application/pdf');
 header('Content-Disposition: attachment; filename="Department_report.pdf"');
 header('Content-Length: ' . filesize($pdfFile));
+header('Cache-Control: private, no-store');
+header('X-Content-Type-Options: nosniff');
 
 readfile($pdfFile);
 

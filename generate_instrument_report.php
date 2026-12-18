@@ -127,8 +127,18 @@ if (!function_exists('exec')) {
     throw new RuntimeException('PHP exec() is disabled.');
 }
 
+$profileDir = sys_get_temp_dir() . '\\lo-profile-' . bin2hex(random_bytes(6));
+$userInstallation = '-env:UserInstallation=file:///'
+    . str_replace('\\', '/', $profileDir);
+
+if (is_file($pdfFile)) {
+    unlink($pdfFile);
+}
+
 $command = escapeshellarg($sofficePath)
-    . ' --headless --convert-to pdf --outdir '
+    . ' --headless --norestore --nolockcheck --nofirststartwizard '
+    . escapeshellarg($userInstallation)
+    . ' --convert-to pdf --outdir '
     . escapeshellarg($outputDir)
     . ' '
     . escapeshellarg($outputFile)
@@ -142,9 +152,15 @@ if ($exitCode !== 0 || !is_file($pdfFile) || filesize($pdfFile) === 0) {
     );
 }
 
+while (ob_get_level() > 0) {
+    ob_end_clean();
+}
+
 header('Content-Type: application/pdf');
 header('Content-Disposition: attachment; filename="Instrument_report.pdf"');
 header('Content-Length: ' . filesize($pdfFile));
+header('Cache-Control: private, no-store');
+header('X-Content-Type-Options: nosniff');
 
 readfile($pdfFile);
 } catch (Throwable $e) {

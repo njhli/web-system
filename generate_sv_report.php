@@ -133,7 +133,8 @@ GROUP BY
 
 ORDER BY
     x.staff_name,
-    x.usage_type,
+    x.usage_type DESC,
+    x.student_name,
     x.instrument_name
 ";
 
@@ -167,9 +168,8 @@ while ($row = $result->fetch_assoc()) {
             'name' => trim(
                 $row['staff_title'] . ' ' . $row['staff_name']
             ),
-
-            'supervisor_rows' => [],
-            'own_rows' => [],
+            'students' => [],
+            'own_rows'=> [],
 
             'supervisor_total' => 0.0,
             'own_total' => 0.0
@@ -190,9 +190,17 @@ while ($row = $result->fetch_assoc()) {
 
     // Student usage under supervisor
     if ($row['usage_type'] === 'supervisor') {
+        $studentName = $row['student_name'];
+        if (!isset($supervisors[$staffId]['students'][$studentName])) {
+            $supervisors[$staffId]['students'][$studentName] = [
+                'name' => $studentName,
+                'rows' => [],
+                'total_charges' => 0.0
+            ];
+        }
 
-        $supervisors[$staffId]['supervisor_rows'][] = $usageData;
-
+        $supervisors[$staffId]['students'][$studentName]['rows'][] = $usageData;
+        $supervisors[$staffId]['students'][$studentName]['total_charges'] += $charges;
         $supervisors[$staffId]['supervisor_total'] += $charges;
 
     }
@@ -234,7 +242,7 @@ foreach ($supervisors as $index => $supervisor) {
 
     // Supervisor total
     $template->setValue(
-        "supervisor_total_charges#$blockNo",
+        "total#$blockNo",
         'RM ' . number_format(
             $supervisor['supervisor_total'], 2
         )
@@ -254,54 +262,73 @@ foreach ($supervisors as $index => $supervisor) {
         $supervisor['own_total'];
 
     $template->setValue(
-        "charges#$blockNo",
+        "s_charges#$blockNo",
         'RM ' . number_format($totalCharges, 2)
     );
 
     // ==============================
-    // SUPERVISOR USAGE
-    // ==============================
+// SUPERVISOR USAGE BY STUDENT
+// ==============================
 
+// Get all students under this supervisor
+$students = array_values($supervisor['students']);
+
+// Clone student block for each student
+$template->cloneBlock(
+    "student_block#$blockNo",
+    count($students),
+    true,
+    true
+);
+
+// Loop through each student
+foreach ($students as $studentIndex => $student) {
+
+    $studentNo = $studentIndex + 1;
+
+    // Combined suffix from academic staff and student blocks
+    $suffix = "#$blockNo#$studentNo";
+
+    // Set student name
+    $template->setValue(
+        "student$suffix",
+        escapeTemplateValue($student['name'])
+    );
+
+    $template->setValue(
+        "student_total_charges$suffix",
+        'RM ' . number_format($student['total_charges'], 2) 
+    );
+
+    // Prepare instrument rows
     $rows = [];
 
-    foreach ($supervisor['supervisor_rows'] as $row) {
+    foreach ($student['rows'] as $row) {
 
         $rows[] = [
-            "student#$blockNo" =>
-                escapeTemplateValue($row['student']),
-            "row_instrument#$blockNo" =>
+            "row_instrument$suffix" =>
                 escapeTemplateValue($row['instrument']),
 
-            "row_acronym#$blockNo" =>
+            "row_acronym$suffix" =>
                 escapeTemplateValue($row['acronym']),
 
-            "row_usage#$blockNo" =>
+            "row_usage$suffix" =>
                 escapeTemplateValue($row['usage']),
 
-            "row_hours#$blockNo" =>
+            "row_hours$suffix" =>
                 escapeTemplateValue($row['hours']),
 
-            "row_charges#$blockNo" =>
+            "row_charges$suffix" =>
                 escapeTemplateValue($row['charges'])
         ];
     }
 
-    // Empty row if no student usage
-    if (empty($rows)) {
-        $rows[] = [
-            "student#$blockNo" => '-',
-            "row_instrument#$blockNo" => '-',
-            "row_acronym#$blockNo" => '-',
-            "row_usage#$blockNo" => '0',
-            "row_hours#$blockNo" => '0.00',
-            "row_charges#$blockNo" => 'RM 0.00'
-        ];
-    }
-
+    // Clone instrument rows for this student
     $template->cloneRowAndSetValues(
-        "row_instrument#$blockNo",
+        "row_instrument$suffix",
         $rows
     );
+}
 
     // ==============================
     // ACADEMIC STAFF OWN USAGE
@@ -364,8 +391,18 @@ if (!function_exists('exec')) {
     throw new RuntimeException('PHP exec() is disabled.');
 }
 
+$profileDir = sys_get_temp_dir() . '\\lo-profile-' . bin2hex(random_bytes(6));
+$userInstallation = '-env:UserInstallation=file:///'
+    . str_replace('\\', '/', $profileDir);
+
+if (is_file($pdfFile)) {
+    unlink($pdfFile);
+}
+
 $command = escapeshellarg($sofficePath)
-    . ' --headless --convert-to pdf --outdir '
+    . ' --headless --norestore --nolockcheck --nofirststartwizard '
+    . escapeshellarg($userInstallation)
+    . ' --convert-to pdf --outdir '
     . escapeshellarg($outputDir)
     . ' '
     . escapeshellarg($outputFile)
@@ -379,9 +416,15 @@ if ($exitCode !== 0 || !is_file($pdfFile) || filesize($pdfFile) === 0) {
     );
 }
 
+while (ob_get_level() > 0) {
+    ob_end_clean();
+}
+
 header('Content-Type: application/pdf');
 header('Content-Disposition: attachment; filename="Supervisor_report.pdf"');
 header('Content-Length: ' . filesize($pdfFile));
+header('Cache-Control: private, no-store');
+header('X-Content-Type-Options: nosniff');
 
 readfile($pdfFile);
 } catch (Throwable $e) {
