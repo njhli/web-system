@@ -13,8 +13,7 @@ global $dbc;
 
 $search = trim($_GET['search'] ?? '');
 $like = '%' . $search . '%';
-$query = "SELECT id, acronym, instrument_name, model, manufacturer,
-                 svc_contract, pm_date, rate
+$query = "SELECT id, acronym, instrument_name, model, manufacturer
           FROM analytical_instrument
           WHERE (? = '' OR acronym LIKE ? OR instrument_name LIKE ?
                  OR model LIKE ? OR manufacturer LIKE ?)
@@ -43,9 +42,6 @@ if ($num>0){
         <td align="left"><b>Instrument Name</b></td>
         <td align="left"><b>Model</b></td>
         <td align="left"><b>Manufacturer</b></td>
-        <td align="left"><b>svc_contract</b></td>
-        <td align="left"><b>PM date</b></td>
-        <td align="left"><b>Rate</b></td>
     </tr>';
 
     while ($row = @mysqli_fetch_array($result, MYSQLI_ASSOC)){
@@ -54,9 +50,6 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['instrument_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['model'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['manufacturer'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
-        <td align="left">' . htmlspecialchars($row['svc_contract'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
-        <td align="left">' . htmlspecialchars($row['pm_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
-        <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
       </tr>';
     }
     echo '</table>';

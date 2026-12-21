@@ -58,6 +58,7 @@ try {
     x.staff_title,
     x.staff_name,
     x.usage_type,
+    x.collaborator,
     x.student_name,
     x.instrument_name,
     x.acronym,
@@ -67,12 +68,13 @@ try {
 
 FROM (
 
-    -- Student usage under supervisor
+    -- Student
     SELECT
         asf.id AS staff_id,
         asf.title AS staff_title,
         asf.full_name AS staff_name,
         'supervisor' AS usage_type,
+        iu.collaborator,
         s.full_name AS student_name,
         ai.instrument_name,
         ai.acronym,
@@ -96,12 +98,13 @@ FROM (
 
     UNION ALL
 
-    -- Academic staff own usage
+    -- own usage
     SELECT
         asf.id AS staff_id,
         asf.title AS staff_title,
         asf.full_name AS staff_name,
         'own' AS usage_type,
+        iu.collaborator,
         NULL AS student_name,
         ai.instrument_name,
         ai.acronym,
@@ -129,7 +132,8 @@ GROUP BY
     x.usage_type,
     x.student_name,
     x.instrument_name,
-    x.acronym
+    x.acronym,
+    x.collaborator
 
 ORDER BY
     x.staff_name,
@@ -169,9 +173,11 @@ while ($row = $result->fetch_assoc()) {
                 $row['staff_title'] . ' ' . $row['staff_name']
             ),
             'students' => [],
+            'collaborators' => [],
             'own_rows'=> [],
-
+            
             'supervisor_total' => 0.0,
+            'cl_total' => 0.0,
             'own_total' => 0.0
         ];
     }
@@ -190,6 +196,20 @@ while ($row = $result->fetch_assoc()) {
 
     // Student usage under supervisor
     if ($row['usage_type'] === 'supervisor') {
+        $collaboratorName = trim((string) ($row['collaborator'] ?? ''));
+        if ($collaboratorName !== '') {
+            if (!isset($supervisors[$staffId]['collaborators'][$collaboratorName])) {
+                $supervisors[$staffId]['collaborators'][$collaboratorName] = [
+                    'name' => $collaboratorName,
+                    'rows' => [],
+                    'total_charges' => 0.0
+                ];
+            }
+
+            $supervisors[$staffId]['collaborators'][$collaboratorName]['rows'][] = $usageData;
+            $supervisors[$staffId]['collaborators'][$collaboratorName]['total_charges'] += $charges;
+        }
+
         $studentName = $row['student_name'];
         if (!isset($supervisors[$staffId]['students'][$studentName])) {
             $supervisors[$staffId]['students'][$studentName] = [
@@ -207,10 +227,23 @@ while ($row = $result->fetch_assoc()) {
 
     // Academic staff own usage
     else {
+        $collaboratorName = trim((string)($row['collaborator']?? ''));
+        if ($collaboratorName !== '') {
+            if (!isset($supervisors[$staffId]['collaborators'][$collaboratorName])) {
+                $supervisors[$staffId]['collaborators'][$collaboratorName] = [
+                    'name' => $collaboratorName,
+                    'rows' => [],
+                    'total_charges' => 0.0
+                ];
+            }
 
-        $supervisors[$staffId]['own_rows'][] = $usageData;
-
-        $supervisors[$staffId]['own_total'] += $charges;
+            $supervisors[$staffId]['collaborators'][$collaboratorName]['rows'][] = $usageData;
+            $supervisors[$staffId]['collaborators'][$collaboratorName]['total_charges'] += $charges;
+            $supervisors[$staffId]['cl_total'] += $charges;
+        } else {
+            $supervisors[$staffId]['own_rows'][] = $usageData;
+            $supervisors[$staffId]['own_total'] += $charges;
+        }
 
     }
 
@@ -239,7 +272,6 @@ foreach ($supervisors as $index => $supervisor) {
         "academic_staff#$blockNo",
         escapeTemplateValue($supervisor['name'])
     );
-
     // Supervisor total
     $template->setValue(
         "total#$blockNo",
@@ -259,6 +291,7 @@ foreach ($supervisors as $index => $supervisor) {
     // Combined charges
     $totalCharges =
         $supervisor['supervisor_total'] +
+        $supervisor['cl_total'] +
         $supervisor['own_total'];
 
     $template->setValue(
@@ -267,8 +300,8 @@ foreach ($supervisors as $index => $supervisor) {
     );
 
     // ==============================
-// SUPERVISOR USAGE BY STUDENT
-// ==============================
+    // SUPERVISOR USAGE BY STUDENT
+    // ==============================
 
 // Get all students under this supervisor
 $students = array_values($supervisor['students']);
@@ -328,7 +361,53 @@ foreach ($students as $studentIndex => $student) {
         "row_instrument$suffix",
         $rows
     );
-}
+    }
+
+    // ==============================
+    // ACADEMIC STAFF OWN USAGE (collaborator)
+    // ==============================
+    $collaborators = array_values($supervisor['collaborators']);
+    $template->cloneBlock(
+        "cl_block#$blockNo",
+        count($collaborators),
+        true,
+        true
+    );
+
+    foreach ($collaborators as $collaboratorIndex => $collaborator) {
+        $collaboratorNo = $collaboratorIndex + 1;
+        $collabSuffix = "#$blockNo#$collaboratorNo";
+
+        $template->setValue(
+            "collaborator$collabSuffix",
+            escapeTemplateValue($collaborator['name'])
+        );
+        $template->setValue(
+            "cl_total_charges$collabSuffix",
+            'RM ' . number_format($collaborator['total_charges'], 2)
+        );
+
+        $collabRows = [];
+        foreach ($collaborator['rows'] as $row) {
+            $collabRows[] = [
+                "cl_row_instrument$collabSuffix" =>
+                    escapeTemplateValue($row['instrument']),
+                "cl_row_acronym$collabSuffix" =>
+                    escapeTemplateValue($row['acronym']),
+                "cl_row_usage$collabSuffix" =>
+                    escapeTemplateValue($row['usage']),
+                "cl_row_hours$collabSuffix" =>
+                    escapeTemplateValue($row['hours']),
+                "cl_row_charges$collabSuffix" =>
+                    escapeTemplateValue($row['charges'])
+            ];
+        }
+
+        $template->cloneRowAndSetValues(
+            "cl_row_instrument$collabSuffix",
+            $collabRows
+        );
+    }
 
     // ==============================
     // ACADEMIC STAFF OWN USAGE
@@ -339,6 +418,7 @@ foreach ($students as $studentIndex => $student) {
     foreach ($supervisor['own_rows'] as $row) {
 
         $ownRows[] = [
+
             "c_row_instrument#$blockNo" =>
                 escapeTemplateValue($row['instrument']),
 

@@ -6,7 +6,7 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
     exit;
 }
 
-$page_title = 'ANALYTICAL INSTRUMENT USAGE'; 
+$page_title = 'PENDING ANALYTICAL INSTRUMENT REQUESTS'; 
 require_once ('db.php'); // Connect to the db.
 include "./includes/header_operator.html";
 global $dbc;
