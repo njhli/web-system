@@ -73,10 +73,13 @@ if (isset($_POST['update'])) {
         $pm_date = $_POST['pm_date']!==''? $_POST['pm_date']:null;
     }
 
-    if (empty($_POST['rate'])) {
-        $errors[] = 'You forgot to enter instrument rate.';
+    $rateInput = trim($_POST['rate'] ?? '');
+    if ($rateInput === '') {
+        $rate = null;
+    } elseif (!is_numeric($rateInput) || (float)$rateInput < 0) {
+        $errors[] = 'Please enter a valid instrument rate.';
     } else {
-        $rate = $_POST['rate'];
+        $rate = (float)$rateInput;
     }
     
     if (empty($errors)) {
@@ -132,7 +135,7 @@ if ($selectedInstrument):
     <p>Manufacturer: <input type="text" name="manufacturer" value="<?= htmlspecialchars($selectedInstrument['manufacturer'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></p>
     <p>Service Contract: <input type="text" name="svc_contract" value="<?= htmlspecialchars($selectedInstrument['svc_contract'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></p>
     <p>PM Date: <input type="date" name="pm_date" value="<?= htmlspecialchars($selectedInstrument['pm_date'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></p>
-    <p>Rate: <input type="number" step="0.01" name="rate" value="<?= htmlspecialchars($selectedInstrument['rate'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></p>
+    <p>Rate (optional): <input type="number" min="0" step="0.01" name="rate" value="<?= htmlspecialchars($selectedInstrument['rate'] ?? '', ENT_QUOTES, 'UTF-8') ?>"></p>
     <button type="submit" name="update" value="1">UPDATE</button>
   </form>
 <?php endif; ?>

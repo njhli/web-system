@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 28, 2026 at 10:17 AM
+-- Generation Time: Dec 31, 2026 at 08:29 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -58,6 +58,25 @@ CREATE TABLE `analysis_method` (
   `rate` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `analysis_method`
+--
+
+INSERT INTO `analysis_method` (`id`, `instrument_id`, `method_name`, `rate`) VALUES
+(1, 6, 'FESEM + Sputter', 277.23),
+(2, 6, 'Imaging + EDX + Sputter', 168.02),
+(3, 6, 'FESEM Imaging + Mapping + Sputter', 168.02),
+(4, 6, 'EDX only', 168.02),
+(5, 6, 'Elemental Mapping Only', 168.02),
+(6, 5, 'Surface area analysis', 46.39),
+(7, 5, 'Pore size -40pts n2 ads-desorp', 30.32),
+(8, 5, 'Pore size -micropore size distribution', 30.32),
+(9, 11, 'Fast scan', 82.46),
+(10, 11, 'Slow scan', 62.46),
+(12, 21, 'www', 1212121.00),
+(13, 23, 'y65yrty', 1111.00),
+(14, 23, 'iiii', 6565.00);
+
 -- --------------------------------------------------------
 
 --
@@ -73,26 +92,29 @@ CREATE TABLE `analytical_instrument` (
   `svc_contract` varchar(50) DEFAULT NULL,
   `pm_date` date DEFAULT NULL,
   `rate` decimal(10,2) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `analytical_instrument`
 --
 
-INSERT INTO `analytical_instrument` (`id`, `acronym`, `instrument_name`, `model`, `manufacturer`, `svc_contract`, `pm_date`, `rate`, `created_at`) VALUES
-(4, 'AAS', 'Atomic Absorption Spectroscopy', 'AAnalyst™ 400', 'Perkin Elmer', NULL, NULL, 25.00, '2026-10-18 23:34:58'),
-(5, 'ASAP', 'Surface Area and Porosimetry System', 'ASAP2020', 'Micromeritics', '', NULL, 30.00, '2026-10-18 23:37:19'),
-(6, 'FESEM', 'Field-Emission Scanning Electron Microscope', 'Quanta400F', 'FEI', '', NULL, 50.00, '2026-10-18 23:39:14'),
-(7, 'TGA1', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'TGA-DSC1', 'Metler Toledo', '', NULL, 30.00, '2026-10-29 00:55:35'),
-(8, 'TGA2', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'STA6000', 'Perkin Elmer', '', NULL, 30.00, '2026-10-29 22:47:50'),
-(9, 'UV-Vis', 'UV-Vis Spectrometer', 'Lamda 35', 'Perkin Elmer', NULL, NULL, 20.00, '2026-11-03 19:03:22'),
-(11, 'XRD', 'Powder X-ray Diffraction System', 'X\'pert Powder Pro', 'PANalytical', '', NULL, 30.00, '2026-11-10 19:26:15'),
-(12, 'Zetasizer', 'Nano-Particle Analyzer', 'Nano zs', 'Malvern', '', NULL, 20.00, '2026-11-10 19:26:56'),
-(13, 'GCMS', 'Gas chromatography–mass spectrometry', 'Clarus 680', 'Perkin Elmer', '', NULL, 30.00, '2026-11-10 19:27:32'),
-(14, 'HPLC', 'High Performance Liquid Chromatography', 'Infinity 2600', 'Agilent', '', NULL, 20.00, '2026-11-10 19:28:04'),
-(15, 'DMA', 'Dynamic Mechanical Analyzer', 'DMA8000', 'Perkin Elmer', '', NULL, 20.00, '2026-11-10 19:29:05'),
-(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-10 19:29:46');
+INSERT INTO `analytical_instrument` (`id`, `acronym`, `instrument_name`, `model`, `manufacturer`, `svc_contract`, `pm_date`, `rate`, `created_at`, `is_active`) VALUES
+(4, 'AAS', 'Atomic Absorption Spectroscopy', 'AAnalyst™ 400', 'Perkin Elmer', NULL, NULL, 25.00, '2026-10-18 23:34:58', 1),
+(5, 'ASAP', 'Surface Area and Porosimetry System', 'ASAP2020', 'Micromeritics', '', NULL, 30.00, '2026-10-18 23:37:19', 1),
+(6, 'FESEM - EDX', 'Field-Emission Scanning Electron Microscope', 'Quanta400F', 'FEI', '', NULL, 50.00, '2026-10-18 23:39:14', 1),
+(7, 'TGA1', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'TGA-DSC1', 'Metler Toledo', '', NULL, 30.00, '2026-10-29 00:55:35', 1),
+(8, 'TGA2', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'STA6000', 'Perkin Elmer', '', NULL, 30.00, '2026-10-29 22:47:50', 1),
+(9, 'UV-Vis', 'UV-Vis Spectrometer', 'Lamda 35', 'Perkin Elmer', NULL, NULL, 20.00, '2026-11-03 19:03:22', 1),
+(11, 'XRD', 'Powder X-ray Diffraction System', 'X\'pert Powder Pro', 'PANalytical', '', NULL, 30.00, '2026-11-10 19:26:15', 1),
+(12, 'Zetasizer', 'Nano-Particle Analyzer', 'Nano zs', 'Malvern', '', NULL, 20.00, '2026-11-10 19:26:56', 1),
+(13, 'GCMS', 'Gas chromatography–mass spectrometry', 'Clarus 680', 'Perkin Elmer', '', NULL, 30.00, '2026-11-10 19:27:32', 1),
+(14, 'HPLC', 'High Performance Liquid Chromatography', 'Infinity 2600', 'Agilent', '', NULL, 20.00, '2026-11-10 19:28:04', 1),
+(15, 'DMA', 'Dynamic Mechanical Analyzer', 'DMA8000', 'Perkin Elmer', '', NULL, 20.00, '2026-11-10 19:29:05', 1),
+(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-10 19:29:46', 1),
+(21, 'test', 'test', 'test', 'test', NULL, NULL, NULL, '2026-12-29 07:20:00', 1),
+(23, 'rrr', 'rrr', 'rrr', 'rrr', NULL, NULL, NULL, '2026-12-31 01:57:00', 0);
 
 -- --------------------------------------------------------
 
@@ -152,11 +174,11 @@ CREATE TABLE `instrument_usage` (
 --
 
 INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `duration`, `charges`, `created_at`, `academic_staff_id`, `status`, `collaborator`, `analysis_method_id`) VALUES
-(37, 4, 6, '2026-12-21', '08:54:00', '17:54:00', 9.00, 450.00, '2026-12-17 07:50:53', 2, 'processing', NULL, NULL),
+(37, 4, 6, '2026-12-21', '08:54:00', '17:54:00', 9.00, 450.00, '2026-12-17 07:50:53', 2, 'processing', NULL, 5),
 (38, 4, 14, '2026-12-17', '08:54:00', '17:54:00', 9.00, 180.00, '2026-12-17 07:50:53', 2, 'processing', NULL, NULL),
 (39, 4, 11, '2026-12-29', '07:55:00', '18:55:00', 11.00, 330.00, '2026-12-17 07:50:54', 2, 'processing', NULL, NULL),
 (40, 7, 4, '2026-12-25', '08:55:00', '18:55:00', 10.00, 250.00, '2026-12-17 07:51:22', 1, 'processing', NULL, NULL),
-(41, 7, 5, '2026-12-14', '08:53:00', '17:53:00', 9.00, 270.00, '2026-12-17 07:51:22', 1, 'processing', NULL, NULL),
+(41, 7, 5, '2026-12-14', '08:53:00', '17:53:00', 9.00, 270.00, '2026-12-17 07:51:22', 1, 'processing', NULL, 8),
 (42, 7, 13, '2026-12-23', '08:54:00', '18:54:00', 10.00, 300.00, '2026-12-17 07:51:22', 1, 'processing', NULL, NULL),
 (43, 9, 16, '2026-12-11', '06:53:00', '19:53:00', 13.00, 455.00, '2026-12-17 07:51:47', 3, 'processing', NULL, NULL),
 (44, 9, 9, '2026-12-25', '06:54:00', '18:55:00', 12.02, 240.33, '2026-12-17 07:51:47', 3, 'processing', NULL, NULL),
@@ -172,7 +194,9 @@ INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, 
 (54, 5, 12, '2026-12-23', '08:58:00', '17:59:00', 9.02, 180.33, '2026-12-17 07:56:55', NULL, 'processing', NULL, NULL),
 (55, 6, 6, '2026-12-29', '09:00:00', '21:00:00', 12.00, 600.00, '2026-12-18 07:47:10', NULL, 'processing', 'malaysia', NULL),
 (57, 6, 15, '2026-12-31', '08:00:00', '17:36:00', 9.60, 192.00, '2026-12-18 08:00:07', NULL, 'processing', 'keluargaku', NULL),
-(58, 4, 11, NULL, NULL, NULL, NULL, NULL, '2026-12-21 06:46:41', 1, 'pending', NULL, NULL);
+(58, 4, 11, NULL, NULL, NULL, NULL, NULL, '2026-12-21 06:46:41', 1, 'pending', NULL, NULL),
+(59, 4, 6, NULL, NULL, NULL, NULL, NULL, '2026-12-29 03:49:00', 3, 'pending', NULL, NULL),
+(60, 4, 23, '2026-12-31', '09:00:00', '18:00:00', 9.00, 9999.00, '2026-12-31 01:58:21', 2, 'processing', NULL, 13);
 
 -- --------------------------------------------------------
 
@@ -235,6 +259,8 @@ INSERT INTO `operator_instrument` (`operator_id`, `instrument_id`) VALUES
 (1, 14),
 (1, 15),
 (1, 16),
+(1, 21),
+(1, 23),
 (2, 6);
 
 -- --------------------------------------------------------
@@ -468,13 +494,13 @@ ALTER TABLE `academic_staff`
 -- AUTO_INCREMENT for table `analysis_method`
 --
 ALTER TABLE `analysis_method`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `analytical_instrument`
 --
 ALTER TABLE `analytical_instrument`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `department`
@@ -486,7 +512,7 @@ ALTER TABLE `department`
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
 
 --
 -- AUTO_INCREMENT for table `manager`

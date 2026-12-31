@@ -39,7 +39,7 @@ $studentId = (int)$selectedName["id"];
 
 $instrumentOptions = mysqli_query(
     $dbc,
-    "SELECT id, acronym FROM analytical_instrument ORDER BY acronym"
+    "SELECT id, acronym FROM analytical_instrument WHERE is_active = 1 ORDER BY acronym"
 );
 $instrument_ids = $_POST['instrument_id'] ?? [];
 
@@ -102,7 +102,7 @@ if (isset($_POST['submit'])) {
     if (empty($errors)) { // If everything's okay.
 
     $instrumentRate = mysqli_prepare($dbc,
-    "SELECT rate FROM analytical_instrument WHERE id = ?");
+    "SELECT rate FROM analytical_instrument WHERE id = ? AND is_active = 1");
 
     $insertRate = mysqli_prepare($dbc,
         "INSERT INTO instrument_usage (

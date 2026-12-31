@@ -91,6 +91,7 @@ $instrumentResult = mysqli_query(
     $dbc,
     "SELECT id, acronym, instrument_name
      FROM analytical_instrument
+    WHERE is_active = 1
      ORDER BY instrument_name"
 );
 if ($instrumentResult === false) {

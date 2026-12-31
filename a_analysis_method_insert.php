@@ -16,6 +16,7 @@ $instrumentOptions = mysqli_query(
     $dbc,
     "SELECT id, acronym, instrument_name
      FROM analytical_instrument
+    WHERE is_active = 1
      ORDER BY acronym"
 );
 if ($instrumentOptions === false) {
@@ -49,7 +50,7 @@ if (isset($_POST['submit'])) {
             "INSERT INTO analysis_method (instrument_id, method_name, rate)
              SELECT id, ?, ?
              FROM analytical_instrument
-             WHERE id = ?"
+             WHERE id = ? AND is_active = 1"
         );
 
         if ($stmt === false) {

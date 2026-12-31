@@ -137,7 +137,7 @@ if ($rateInput === '') {
     <p>Manufacturer: <input type="text" name="manufacturer" size="20" maxlength="15" value="<?php if (isset($_POST['manufacturer'])) echo $_POST['manufacturer']; ?>" /></p>
     <p>svc contract: <input type="text" name="svc_contract" size="30" maxlength="30" value="<?php if (isset($_POST['svc_contract'])) echo $_POST['svc_contract']; ?>" /></p>
     <p>PM Date: <input type="date" name="pm_date" size="30" maxlength="30" value="<?php if (isset($_POST['pm_date'])) echo $_POST['pm_date']; ?>" /></p>
-    <p>Instrument Rate: RM <input type="text" name="rate" size="10" maxlength="10" value="<?php if (isset($_POST['rate'])) echo $_POST['rate']; ?>" /></p>
+    <p>Instrument Rate (optional): RM <input type="number" min="0" step="0.01" name="rate" size="10" maxlength="10" value="<?php if (isset($_POST['rate'])) echo htmlspecialchars($_POST['rate'], ENT_QUOTES, 'UTF-8'); ?>" /></p>
     <p><input type="submit" name="submit" value="INSERT INSTRUMENT" /></p>
 
 </form>

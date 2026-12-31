@@ -39,7 +39,7 @@ $academicStaffId = (int)$selectedName["id"];
 
 $instrumentOptions = mysqli_query(
     $dbc,
-    "SELECT id, acronym FROM analytical_instrument ORDER BY acronym"
+    "SELECT id, acronym FROM analytical_instrument WHERE is_active = 1 ORDER BY acronym"
 );
 $instrument_ids = $_POST['instrument_id'] ?? [];
 $usage_date = trim($_POST['usage_date'] ?? '');
@@ -100,7 +100,7 @@ if (isset($_POST['submit'])) {
 
     $durationHours = (strtotime($end_time) - strtotime($start_time)) / 3600;    
     $instrumentRate = mysqli_prepare($dbc,
-    "SELECT rate FROM analytical_instrument WHERE id = ?");
+    "SELECT rate FROM analytical_instrument WHERE id = ? AND is_active = 1");
 
     $insertRate = mysqli_prepare($dbc,
         "INSERT INTO instrument_usage (

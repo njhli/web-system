@@ -15,7 +15,8 @@ $search = trim($_GET['search'] ?? '');
 $like = '%' . $search . '%';
 $query = "SELECT id, acronym, instrument_name, model, manufacturer
           FROM analytical_instrument
-          WHERE (? = '' OR acronym LIKE ? OR instrument_name LIKE ?
+          WHERE is_active = 1
+            AND (? = '' OR acronym LIKE ? OR instrument_name LIKE ?
                  OR model LIKE ? OR manufacturer LIKE ?)
           ORDER BY id DESC";
 

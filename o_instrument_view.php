@@ -14,7 +14,7 @@ global $dbc;
 $search = trim($_GET['search'] ?? '');
 $like = '%' . $search . '%';
 $query = "SELECT id, acronym, instrument_name, model, manufacturer,
-                 svc_contract, pm_date, rate
+                 svc_contract, pm_date, rate, is_active
           FROM analytical_instrument
           WHERE (? = '' OR acronym LIKE ? OR instrument_name LIKE ?
                  OR model LIKE ? OR manufacturer LIKE ?)
@@ -47,6 +47,7 @@ if ($num>0){
         <td align="left"><b>svc_contract</b></td>
         <td align="left"><b>PM date</b></td>
         <td align="left"><b>Rate</b></td>
+        <td align="left"><b>Status</b></td>
         <td align="left"><b>Action</b></td>
     </tr>';
 
@@ -59,11 +60,12 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['svc_contract'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['pm_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['rate'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . ((int)$row['is_active'] === 1 ? 'Active' : 'Inactive') . '</td>
         <td>
             <form action="o_instrument_update.php" method="get">
             <input type="hidden" name="id" value="' . (int)$row['id'] . '">
             <button type="button" class="update-instrument" data-id="' . (int)$row['id'] . '">Edit</button> </form></br>
-            <button type="button" class="delete-instrument" data-id="' . (int)$row['id'] . '">DELETE</button>
+            <button type="button" class="toggle-instrument" data-id="' . (int)$row['id'] . '" data-active="' . (int)$row['is_active'] . '">' . ((int)$row['is_active'] === 1 ? 'Deactivate' : 'Reactivate') . '</button>
           </form>
         </td>
       </tr>';
@@ -120,20 +122,32 @@ document.getElementById('cancel-update').addEventListener('click', () => {
 <!--delete-->
 <dialog id="delete-confirmation">
     <form action="o_instrument_delete.php" method="post">
-        <h2>Delete Instrument</h2>
-        <p>Are you sure you want to delete this instrument?</p>
+        <h2 id="toggle-heading">Change Instrument Status</h2>
+        <p id="toggle-message">Update this instrument's availability?</p>
         <input type="hidden" name="id" id="delete-instrument-id">
-        <button type="submit" name="delete" value="1">Delete</button>
+        <input type="hidden" name="action" id="toggle-instrument-action">
+        <button type="submit" name="toggle" value="1" id="toggle-submit">Confirm</button>
         <button type="button" id="cancel-delete">Cancel</button>
     </form>
 </dialog>
 <script>
 const deleteDialog = document.getElementById('delete-confirmation');
 const deleteInstrumentId = document.getElementById('delete-instrument-id');
+const toggleInstrumentAction = document.getElementById('toggle-instrument-action');
 
-document.querySelectorAll('.delete-instrument').forEach((button) => {
+document.querySelectorAll('.toggle-instrument').forEach((button) => {
     button.addEventListener('click', () => {
         deleteInstrumentId.value = button.dataset.id;
+        const willActivate = button.dataset.active !== '1';
+        toggleInstrumentAction.value = willActivate ? 'activate' : 'deactivate';
+        document.getElementById('toggle-heading').textContent =
+            willActivate ? 'Reactivate Instrument' : 'Deactivate Instrument';
+        document.getElementById('toggle-message').textContent =
+            willActivate
+                ? 'Make this instrument available for new bookings?'
+                : 'Hide this instrument from new bookings?';
+        document.getElementById('toggle-submit').textContent =
+            willActivate ? 'Reactivate' : 'Deactivate';
         deleteDialog.showModal();
     });
 });
