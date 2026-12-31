@@ -75,7 +75,7 @@ if ($num>0){
         <td align="left"><b>Usage Date</b></td>
         <td align="left"><b>Start Time</b></td>
         <td align="left"><b>End Time</b></td>
-        <td align="left"><b>Rate /H</b></td>
+        <td align="left"><b>Instrument Rate /H</b></td>
         <td align="left"><b>Charge</b></td>
         <td align="left"><b>Status</b></td>
         <td align="left"><b>Supervisor</b></td>

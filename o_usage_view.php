@@ -23,11 +23,11 @@ $query =
         ELSE r.role_name
     END AS user_role,
     ai.acronym AS instrument_acronym,
-    ai.instrument_name,
+    am.method_name AS analysis_method,
     iu.usage_date,
     iu.start_time,
     iu.end_time,
-    ai.rate AS rate,
+    COALESCE(am.rate, ai.rate) AS rate,
     iu.charges,
     iu.created_at
 FROM instrument_usage AS iu
@@ -35,15 +35,15 @@ JOIN users AS u ON u.id = iu.user_id
 JOIN roles AS r ON r.id = u.role_id
 LEFT JOIN student AS s ON s.user_id = u.id
 LEFT JOIN academic_staff AS staff ON staff.user_id = u.id
+LEFT JOIN analysis_method AS am ON am.id = iu.analysis_method_id
 JOIN analytical_instrument AS ai ON ai.id = iu.instrument_id
 WHERE iu.status = 'processing'
-AND (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ?
-       OR ai.instrument_name LIKE ? OR ai.acronym LIKE ?)
+AND (? = '' OR COALESCE(s.full_name, staff.full_name, u.username) LIKE ? OR ai.acronym LIKE ?)
 AND EXISTS ( SELECT 1 FROM operator_instrument oi JOIN operator o ON o.id = oi.operator_id
 WHERE oi.instrument_id = iu.instrument_id AND o.user_id = ?)
 ORDER BY iu.id DESC";
 $stmt = mysqli_prepare($dbc, $query);
-mysqli_stmt_bind_param($stmt, "ssssi", $search, $like, $like, $like, $userId);
+mysqli_stmt_bind_param($stmt, "sssi", $search, $like, $like, $userId);
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $num = @mysqli_num_rows($result);
@@ -64,7 +64,7 @@ if ($num>0){
         <td align="left"><b>Name</b></td>
         <td align="left"><b>User</b></td>
         <td align="left"><b>Acronym</b></td>
-        <td align="left"><b>Instrument Name</b></td>
+        <td align="left"><b>Analysis Method</b></td>
         <td align="left"><b>Usage Date</b></td>
         <td align="left"><b>Start Time</b></td>
         <td align="left"><b>End Time</b></td>
@@ -80,7 +80,7 @@ if ($num>0){
         <td align="left">' . htmlspecialchars($row['person_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['user_role'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['instrument_acronym'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
-        <td align="left">' . htmlspecialchars($row['instrument_name'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
+        <td align="left">' . htmlspecialchars($row['analysis_method'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['usage_date'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['start_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>
         <td align="left">' . htmlspecialchars($row['end_time'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>

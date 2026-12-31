@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 18, 2026 at 08:38 AM
+-- Generation Time: Dec 28, 2026 at 10:17 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -44,6 +44,19 @@ INSERT INTO `academic_staff` (`id`, `user_id`, `title`, `full_name`, `department
 (1, 5, '', 'academic staff', 6, 'acs@test.com'),
 (2, 6, 'Ms', 'aca staff', 14, 'staff2@test.my'),
 (3, 8, 'Ms', 'testing', 13, 'qq@aa.my');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `analysis_method`
+--
+
+CREATE TABLE `analysis_method` (
+  `id` int(11) NOT NULL,
+  `instrument_id` int(11) NOT NULL,
+  `method_name` varchar(255) NOT NULL,
+  `rate` decimal(10,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -130,32 +143,36 @@ CREATE TABLE `instrument_usage` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `academic_staff_id` int(11) DEFAULT NULL,
   `status` enum('pending','processing') NOT NULL DEFAULT 'pending',
-  `collaborator` text DEFAULT NULL
+  `collaborator` text DEFAULT NULL,
+  `analysis_method_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `instrument_usage`
 --
 
-INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `duration`, `charges`, `created_at`, `academic_staff_id`, `status`, `collaborator`) VALUES
-(37, 4, 6, '2026-12-21', '08:54:00', '17:54:00', 9.00, 450.00, '2026-12-17 07:50:53', 2, 'processing', NULL),
-(38, 4, 14, '2026-12-17', '08:54:00', '17:54:00', 9.00, 180.00, '2026-12-17 07:50:53', 2, 'processing', NULL),
-(39, 4, 11, '2026-12-29', '07:55:00', '18:55:00', 11.00, 330.00, '2026-12-17 07:50:54', 2, 'processing', NULL),
-(40, 7, 4, '2026-12-25', '08:55:00', '18:55:00', 10.00, 250.00, '2026-12-17 07:51:22', 1, 'processing', NULL),
-(41, 7, 5, '2026-12-14', '08:53:00', '17:53:00', 9.00, 270.00, '2026-12-17 07:51:22', 1, 'processing', NULL),
-(42, 7, 13, '2026-12-23', '08:54:00', '18:54:00', 10.00, 300.00, '2026-12-17 07:51:22', 1, 'processing', NULL),
-(43, 9, 16, '2026-12-11', '06:53:00', '19:53:00', 13.00, 455.00, '2026-12-17 07:51:47', 3, 'processing', NULL),
-(44, 9, 9, '2026-12-25', '06:54:00', '18:55:00', 12.02, 240.33, '2026-12-17 07:51:47', 3, 'processing', NULL),
-(45, 9, 11, '2026-12-31', '08:56:00', '18:56:00', 10.00, 300.00, '2026-12-17 07:51:47', 3, 'processing', NULL),
-(46, 10, 4, '2026-12-10', '07:53:00', '16:53:00', 9.00, 225.00, '2026-12-17 07:52:12', 2, 'processing', NULL),
-(47, 10, 7, '2026-12-09', '06:53:00', '17:53:00', 11.00, 330.00, '2026-12-17 07:52:12', 2, 'processing', NULL),
-(48, 10, 9, '2026-12-07', '03:52:00', '19:52:00', 16.00, 320.00, '2026-12-17 07:52:12', 2, 'processing', NULL),
-(49, 6, 13, '2026-12-02', '06:00:00', '19:00:00', 13.00, 390.00, '2026-12-17 07:56:31', NULL, 'processing', NULL),
-(50, 6, 9, '2026-12-30', '06:59:00', '18:59:00', 12.00, 240.00, '2026-12-17 07:56:31', NULL, 'processing', NULL),
-(51, 6, 7, '2026-12-11', '07:59:00', '18:59:00', 11.00, 330.00, '2026-12-17 07:56:34', NULL, 'processing', NULL),
-(52, 5, 16, '2026-12-23', '08:59:00', '12:59:00', 4.00, 140.00, '2026-12-17 07:56:55', NULL, 'processing', NULL),
-(53, 5, 8, '2026-12-21', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-17 07:56:55', NULL, 'processing', NULL),
-(54, 5, 12, '2026-12-23', '08:58:00', '17:59:00', 9.02, 180.33, '2026-12-17 07:56:55', NULL, 'processing', NULL);
+INSERT INTO `instrument_usage` (`id`, `user_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `duration`, `charges`, `created_at`, `academic_staff_id`, `status`, `collaborator`, `analysis_method_id`) VALUES
+(37, 4, 6, '2026-12-21', '08:54:00', '17:54:00', 9.00, 450.00, '2026-12-17 07:50:53', 2, 'processing', NULL, NULL),
+(38, 4, 14, '2026-12-17', '08:54:00', '17:54:00', 9.00, 180.00, '2026-12-17 07:50:53', 2, 'processing', NULL, NULL),
+(39, 4, 11, '2026-12-29', '07:55:00', '18:55:00', 11.00, 330.00, '2026-12-17 07:50:54', 2, 'processing', NULL, NULL),
+(40, 7, 4, '2026-12-25', '08:55:00', '18:55:00', 10.00, 250.00, '2026-12-17 07:51:22', 1, 'processing', NULL, NULL),
+(41, 7, 5, '2026-12-14', '08:53:00', '17:53:00', 9.00, 270.00, '2026-12-17 07:51:22', 1, 'processing', NULL, NULL),
+(42, 7, 13, '2026-12-23', '08:54:00', '18:54:00', 10.00, 300.00, '2026-12-17 07:51:22', 1, 'processing', NULL, NULL),
+(43, 9, 16, '2026-12-11', '06:53:00', '19:53:00', 13.00, 455.00, '2026-12-17 07:51:47', 3, 'processing', NULL, NULL),
+(44, 9, 9, '2026-12-25', '06:54:00', '18:55:00', 12.02, 240.33, '2026-12-17 07:51:47', 3, 'processing', NULL, NULL),
+(45, 9, 11, '2026-12-31', '08:56:00', '18:56:00', 10.00, 300.00, '2026-12-17 07:51:47', 3, 'processing', NULL, NULL),
+(46, 10, 4, '2026-12-10', '07:53:00', '16:53:00', 9.00, 225.00, '2026-12-17 07:52:12', 2, 'processing', NULL, NULL),
+(47, 10, 7, '2026-12-09', '06:53:00', '17:53:00', 11.00, 330.00, '2026-12-17 07:52:12', 2, 'processing', NULL, NULL),
+(48, 10, 9, '2026-12-07', '03:52:00', '19:52:00', 16.00, 320.00, '2026-12-17 07:52:12', 2, 'processing', NULL, NULL),
+(49, 6, 13, '2026-12-02', '06:00:00', '19:00:00', 13.00, 390.00, '2026-12-17 07:56:31', NULL, 'processing', NULL, NULL),
+(50, 6, 9, '2026-12-30', '06:59:00', '18:59:00', 12.00, 240.00, '2026-12-17 07:56:31', NULL, 'processing', NULL, NULL),
+(51, 6, 7, '2026-12-11', '07:59:00', '18:59:00', 11.00, 330.00, '2026-12-17 07:56:34', NULL, 'processing', NULL, NULL),
+(52, 5, 16, '2026-12-23', '08:59:00', '12:59:00', 4.00, 140.00, '2026-12-17 07:56:55', NULL, 'processing', NULL, NULL),
+(53, 5, 8, '2026-12-21', '08:00:00', '18:00:00', 10.00, 300.00, '2026-12-17 07:56:55', NULL, 'processing', NULL, NULL),
+(54, 5, 12, '2026-12-23', '08:58:00', '17:59:00', 9.02, 180.33, '2026-12-17 07:56:55', NULL, 'processing', NULL, NULL),
+(55, 6, 6, '2026-12-29', '09:00:00', '21:00:00', 12.00, 600.00, '2026-12-18 07:47:10', NULL, 'processing', 'malaysia', NULL),
+(57, 6, 15, '2026-12-31', '08:00:00', '17:36:00', 9.60, 192.00, '2026-12-18 08:00:07', NULL, 'processing', 'keluargaku', NULL),
+(58, 4, 11, NULL, NULL, NULL, NULL, NULL, '2026-12-21 06:46:41', 1, 'pending', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -297,6 +314,13 @@ CREATE TABLE `upload_file` (
   `uploaded_on` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `upload_file`
+--
+
+INSERT INTO `upload_file` (`id`, `usage_id`, `title`, `description`, `file_name`, `file_type`, `uploaded_on`) VALUES
+(17, 57, 'TEST', NULL, '3dadd1b16d6356012072d995d690ac07.pdf', 'application/pdf', '2026-12-21 06:53:14');
+
 -- --------------------------------------------------------
 
 --
@@ -343,6 +367,13 @@ ALTER TABLE `academic_staff`
   ADD KEY `department_id` (`department_id`);
 
 --
+-- Indexes for table `analysis_method`
+--
+ALTER TABLE `analysis_method`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `instrument_id` (`instrument_id`);
+
+--
 -- Indexes for table `analytical_instrument`
 --
 ALTER TABLE `analytical_instrument`
@@ -361,7 +392,8 @@ ALTER TABLE `instrument_usage`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`),
   ADD KEY `instrument_id` (`instrument_id`),
-  ADD KEY `fk_usage_academic_staff` (`academic_staff_id`);
+  ADD KEY `fk_usage_academic_staff` (`academic_staff_id`),
+  ADD KEY `fk_usage_analysis_method` (`analysis_method_id`);
 
 --
 -- Indexes for table `manager`
@@ -433,10 +465,16 @@ ALTER TABLE `academic_staff`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT for table `analysis_method`
+--
+ALTER TABLE `analysis_method`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `analytical_instrument`
 --
 ALTER TABLE `analytical_instrument`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `department`
@@ -448,7 +486,7 @@ ALTER TABLE `department`
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=55;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
 -- AUTO_INCREMENT for table `manager`
@@ -484,7 +522,7 @@ ALTER TABLE `supervisor`
 -- AUTO_INCREMENT for table `upload_file`
 --
 ALTER TABLE `upload_file`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -504,10 +542,17 @@ ALTER TABLE `academic_staff`
   ADD CONSTRAINT `academic_staff_ibfk_2` FOREIGN KEY (`department_id`) REFERENCES `department` (`id`);
 
 --
+-- Constraints for table `analysis_method`
+--
+ALTER TABLE `analysis_method`
+  ADD CONSTRAINT `analysis_method_ibfk_1` FOREIGN KEY (`instrument_id`) REFERENCES `analytical_instrument` (`id`);
+
+--
 -- Constraints for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
   ADD CONSTRAINT `fk_usage_academic_staff` FOREIGN KEY (`academic_staff_id`) REFERENCES `academic_staff` (`id`),
+  ADD CONSTRAINT `fk_usage_analysis_method` FOREIGN KEY (`analysis_method_id`) REFERENCES `analysis_method` (`id`),
   ADD CONSTRAINT `instrument_usage_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `instrument_usage_ibfk_2` FOREIGN KEY (`instrument_id`) REFERENCES `analytical_instrument` (`id`);
 

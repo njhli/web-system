@@ -31,6 +31,7 @@ $num = @mysqli_num_rows($result);
   <button type="submit">Search</button>
   <a href="a_instrument_view.php">Clear</a>
   <button type="button" class="insert-instrument">Add</button>
+  <button type="button" class="insert-analysis-method">Add Analysis Method</button>
   </p>
 </form>
 
@@ -92,6 +93,25 @@ document.querySelectorAll('.insert-instrument').forEach((button) => {
 
 document.getElementById('cancel').addEventListener('click', () => {
     insertDialog.close();
+});
+</script>
+
+<!--add analysis method-->
+<dialog id="insert-analysis-method">
+  <button type="button" id="cancel-analysis-method">Close</button>
+  <iframe src="a_analysis_method_insert.php" title="Add analysis method" width="700" height="600"></iframe>
+</dialog>
+<script>
+const insertAnalysisMethodDialog = document.getElementById('insert-analysis-method');
+
+document.querySelectorAll('.insert-analysis-method').forEach((button) => {
+    button.addEventListener('click', () => {
+        insertAnalysisMethodDialog.showModal();
+    });
+});
+
+document.getElementById('cancel-analysis-method').addEventListener('click', () => {
+    insertAnalysisMethodDialog.close();
 });
 </script>
 

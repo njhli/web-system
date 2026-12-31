@@ -47,6 +47,18 @@ $instrumentOptions = mysqli_query(
     "SELECT id, acronym FROM analytical_instrument ORDER BY acronym"
 );
 
+$methodOptions = mysqli_query(
+    $dbc,
+    "SELECT id, instrument_id, method_name, rate
+     FROM analysis_method
+     ORDER BY method_name"
+);
+if ($methodOptions === false) {
+    error_log("Analysis method query failed: " . mysqli_error($dbc));
+    http_response_code(500);
+    exit("Unable to load analysis methods.");
+}
+
 $usage_date = trim($_POST['usage_date'] ?? '');
 $start_time = trim($_POST['start_time'] ?? '');
 $end_time = trim($_POST['end_time'] ?? '');
@@ -61,10 +73,14 @@ if (isset($_POST['update'])) {
         $id = (int)($_POST['id'] ?? 0);
     }
 
-    if (empty($_POST['instrument_id'])) {
+    $instrument_id = (int)($_POST['instrument_id'] ?? 0);
+    if ($instrument_id < 1) {
         $errors[] = 'You forgot to select an instrument.';
-    } else {
-        $instrument_id = (int)($_POST['instrument_id'] ?? 0);
+    }
+
+    $analysis_method_id = (int)($_POST['analysis_method_id'] ?? 0);
+    if ($analysis_method_id < 1) {
+        $errors[] = 'Please select an analysis method.';
     }
 
     // Check for rental price per day.
@@ -89,38 +105,53 @@ if (isset($_POST['update'])) {
     if ( $start_time && $end_time && strtotime($end_time) <= strtotime($start_time)) {
         $errors[]='end time must later then start time';
     }
+
+    if ($instrument_id > 0 && $analysis_method_id > 0) {
+        $methodCheck = mysqli_prepare(
+            $dbc,
+            "SELECT rate FROM analysis_method
+             WHERE id = ? AND instrument_id = ?
+             LIMIT 1"
+        );
+
+        if ($methodCheck === false) {
+            error_log("Analysis method validation preparation failed: " . mysqli_error($dbc));
+            $errors[] = 'Unable to verify the selected analysis method.';
+        } else {
+            mysqli_stmt_bind_param($methodCheck, "ii", $analysis_method_id, $instrument_id);
+            if (!mysqli_stmt_execute($methodCheck)) {
+                error_log("Analysis method validation failed: " . mysqli_stmt_error($methodCheck));
+                $errors[] = 'Unable to verify the selected analysis method.';
+            } else {
+                $validMethod = mysqli_fetch_assoc(mysqli_stmt_get_result($methodCheck));
+                if (!$validMethod) {
+                    $errors[] = 'That analysis method does not belong to the selected instrument.';
+                }
+            }
+            mysqli_stmt_close($methodCheck);
+        }
+    }
     
     if (empty($errors)) {
 
- $durationHours = (strtotime($end_time) - strtotime($start_time)) / 3600;
-        $instrumentRate = mysqli_prepare($dbc,
-        "SELECT rate FROM analytical_instrument WHERE id = ?");
-
-        mysqli_stmt_bind_param($instrumentRate, "i", $instrument_id);
-        mysqli_stmt_execute($instrumentRate);
-        $rateResult = mysqli_stmt_get_result($instrumentRate);
-        $saveOk = false;
-        $insertError = '';
-        $rateRow = mysqli_fetch_assoc ($rateResult);
-        mysqli_free_result($rateResult);
-    if (!$rateRow){
-        $saveOk = false;
-
-    }
-        $charges = $durationHours * (float) $rateRow ['rate'];
+        $durationHours = (strtotime($end_time) - strtotime($start_time)) / 3600;
+        $methodRate = (float)$validMethod['rate'];
+        $charges = $durationHours * $methodRate;
         // Update the car details
 
 $query = "UPDATE instrument_usage
-          SET instrument_id = ?, usage_date = ?, start_time = ?,
-              end_time = ?, charges = ?, duration = ?, status = 'processing'
+          SET instrument_id = ?, analysis_method_id = ?, usage_date = ?,
+              start_time = ?, end_time = ?, charges = ?, duration = ?,
+              status = 'processing'
           WHERE id = ? AND status = 'pending'
           AND instrument_id IN (SELECT instrument_id FROM operator_instrument WHERE operator_id = ?)";
 
 $stmt = mysqli_prepare($dbc, $query);
 mysqli_stmt_bind_param(
     $stmt,
-    "isssddii",
+    "iisssddii",
     $instrument_id,
+    $analysis_method_id,
     $usage_date,
     $start_time,
     $end_time,
@@ -159,7 +190,7 @@ if ($usageRow):
 <p>Name: <input type="text" value="<?=  htmlspecialchars($usageRow ['person_name'], ENT_QUOTES, 'UTF-8') ?>" readonly></p>
 
 <p>Instrument:
-<select name="instrument_id" required>
+    <select name="instrument_id" id="instrument_id" required>
   <?php while ($instrument = mysqli_fetch_assoc($instrumentOptions)): ?>
     <option value="<?= (int)$instrument['id'] ?>"
       <?= (int)$instrument['id'] === (int)$usageRow['instrument_id'] ? 'selected' : '' ?>>
@@ -167,11 +198,52 @@ if ($usageRow):
     </option> 
   <?php endwhile; ?>
 </select> </p>
+<p>Analysis Method:
+<select name="analysis_method_id" id="analysis_method_id" required>
+    <option value="">-- Select analysis method --</option>
+    <?php while ($method = mysqli_fetch_assoc($methodOptions)): ?>
+        <option
+            value="<?= (int)$method['id'] ?>"
+            data-instrument-id="<?= (int)$method['instrument_id'] ?>"
+            <?= (int)$method['id'] === (int)($usageRow['analysis_method_id'] ?? 0) ? 'selected' : '' ?>>
+            <?= htmlspecialchars(
+                $method['method_name'] . ' (RM ' . number_format((float)$method['rate'], 2) . '/hour)',
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>
+        </option>
+    <?php endwhile; ?>
+</select>
+</p>
     <p>Usage Date: <input type="date" id="usage_date" name="usage_date" required value="<?= htmlspecialchars($usageRow['usage_date'] ?? '', ENT_QUOTES, 'UTF-8') ?>" /></p>
     <p>Start Time: <input type="time" id="start_time" name="start_time" value="<?= htmlspecialchars($usageRow['start_time'], ENT_QUOTES, 'UTF-8') ?>" /></p>
     <p>End Time: <input type="time" id="end_time" name="end_time" value="<?= htmlspecialchars($usageRow['end_time'], ENT_QUOTES, 'UTF-8') ?>" /></p>
     <button type="submit" name="update" value="1">UPDATE</button>
     </form>
+<script>
+const instrumentSelect = document.getElementById('instrument_id');
+const methodSelect = document.getElementById('analysis_method_id');
+
+function filterAnalysisMethods() {
+    Array.from(methodSelect.options).forEach((option) => {
+        if (option.value === '') {
+            option.hidden = false;
+            return;
+        }
+
+        const matchesInstrument =
+            option.dataset.instrumentId === instrumentSelect.value;
+        option.hidden = !matchesInstrument;
+
+        if (!matchesInstrument && option.selected) {
+            methodSelect.value = '';
+        }
+    });
+}
+
+instrumentSelect.addEventListener('change', filterAnalysisMethods);
+filterAnalysisMethods();
+</script>
 <?php endif; ?>
 <?php
 @mysqli_close($dbc); // Close the database connection

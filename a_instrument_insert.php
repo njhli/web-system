@@ -31,6 +31,7 @@ if (isset($_POST['submit'])) {
         } else {
             $model = $_POST['model'];
         } 
+
     // Check for rental price per day.
     if (empty($_POST['manufacturer'])) {
         $errors[] = 'You forgot to enter the manufacturer.';
@@ -65,39 +66,41 @@ if (isset($_POST['submit'])) {
         $result = @mysqli_query ($dbc, $query); // Run the query.
         if (mysqli_num_rows($result) == 0) {
 
-            // Insert the car into the database.
-            $query = 
-            "INSERT INTO analytical_instrument (
-            acronym,
-            instrument_name,
-            model,
-            manufacturer,
-            svc_contract,
-            pm_date,
-            rate
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)";    
-        $stmt = mysqli_prepare($dbc, $query);
-        mysqli_stmt_bind_param($stmt,
-            "ssssssd",
-            $acronym,
-            $instrument_name,
-            $model,
-            $manufacturer,
-            $svc_contract,
-            $pm_date,
-            $rate
-        ); 
-            $result = @mysqli_stmt_execute($stmt); // Run the query.
-            
-            if (mysqli_affected_rows($dbc) > 0) { 
-                // Print a success message.
+            $query =
+                "INSERT INTO analytical_instrument (
+                    acronym,
+                    instrument_name,
+                    model,
+                    manufacturer,
+                    svc_contract,
+                    pm_date,
+                    rate
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            $stmt = mysqli_prepare($dbc, $query);
+            mysqli_stmt_bind_param(
+                $stmt,
+                "ssssssd",
+                $acronym,
+                $instrument_name,
+                $model,
+                $manufacturer,
+                $svc_contract,
+                $pm_date,
+                $rate
+            );
+            $result = mysqli_stmt_execute($stmt);
+
+            if ($result) {
+                mysqli_stmt_close($stmt);
                 echo '<h1 id="mainhead">Thank you!</h1>
-                <p>The instrument ' . $instrument_name . ' has been added successfully.</p><p><br /></p>';    
+                <p>The instrument ' . htmlspecialchars($instrument_name, ENT_QUOTES, 'UTF-8') .
+                ' has been added successfully.</p><p><br /></p>';
                 exit();
-            } else { // If it did not run OK.
+            } else {
+                error_log("Instrument insert failed: " . mysqli_stmt_error($stmt));
+                mysqli_stmt_close($stmt);
                 echo '<h1 id="mainhead">System Error</h1>
-                <p class="error">The instrument could not be added due to a system error. We apologize for any inconvenience.</p>'; // Public message.
-                echo '<p>' . mysqli_error($dbc)  . '<br /><br />Query: ' . $query . '</p>'; // Debugging message.
+                <p class="error">The instrument could not be added. Please try again.</p>';
                 exit();
             }
                 
@@ -130,7 +133,7 @@ if (isset($_POST['submit'])) {
     <p>Manufacturer: <input type="text" name="manufacturer" size="20" maxlength="15" value="<?php if (isset($_POST['manufacturer'])) echo $_POST['manufacturer']; ?>" /></p>
     <p>svc contract: <input type="text" name="svc_contract" size="30" maxlength="30" value="<?php if (isset($_POST['svc_contract'])) echo $_POST['svc_contract']; ?>" /></p>
     <p>PM Date: <input type="date" name="pm_date" size="30" maxlength="30" value="<?php if (isset($_POST['pm_date'])) echo $_POST['pm_date']; ?>" /></p>
-    <p>Rate: RM <input type="text" name="rate" size="10" maxlength="10" value="<?php if (isset($_POST['rate'])) echo $_POST['rate']; ?>" /></p>
+    <p>Instrument Rate: RM <input type="text" name="rate" size="10" maxlength="10" value="<?php if (isset($_POST['rate'])) echo $_POST['rate']; ?>" /></p>
     <p><input type="submit" name="submit" value="INSERT INSTRUMENT" /></p>
 
 </form>
